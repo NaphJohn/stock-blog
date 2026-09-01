@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
+import TodayBadge from '../../components/TodayBadge.astro';
 const base = import.meta.env.BASE_URL;
 
 const course = {
@@ -100,6 +101,7 @@ const zsxqUrl = 'https://t.zsxq.com/PLACEHOLDER'; // TODO: replace with your Kno
       <section class="hero">
         <p class="kicker">✦ Fund DCA · Dynamic Picker · Cycle Timing</p>
         <h1>Market Notes</h1>
+        <TodayBadge lang="en" />
         <p class="hero-sub">Turning a complex market into DCA and stock-picking steps you can actually follow.<br />For learning and fun — not investment advice.</p>
         <a class="hero-cta" href={`${base}course`}>📚 The Column</a>
         <a class="hero-cta alt" href={`${base}selector`}>📈 Dynamic Picker</a>
