@@ -19,7 +19,7 @@ const groupOf = (name: string) => {
   if (name.includes('银行') || name.includes('保险') || name.includes('高股息') || name.includes('地产') || name.includes('公用')) return '金融·红利';
   if (name.includes('互联网') || name.includes('消费') || name.includes('内容') || name.includes('传媒') || name.includes('医药')) return '消费·互联网';
   if (name.includes('黄金') || name.includes('能源') || name.includes('海运')) return '资源·周期';
-  if (name.includes('ETF') || name.includes('智驾')) return 'ETF·智驾';
+  if (name.includes('ETF') || name.includes('智驾') || name.includes('驾驶') || name.includes('电动化')) return 'ETF·智驾';
   return '其他';
 };
 const groups = ['全部', '具身智能', '半导体·算力', '金融·红利', '消费·互联网', '资源·周期', 'ETF·智驾'];

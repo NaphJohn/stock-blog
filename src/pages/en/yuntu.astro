@@ -18,7 +18,7 @@ const groupOf = (name: string) => {
   if (name.includes('银行') || name.includes('保险') || name.includes('高股息') || name.includes('地产') || name.includes('公用')) return 'Financials & Dividend';
   if (name.includes('互联网') || name.includes('消费') || name.includes('内容') || name.includes('传媒') || name.includes('医药')) return 'Consumer & Internet';
   if (name.includes('黄金') || name.includes('能源') || name.includes('海运')) return 'Resources & Cyclicals';
-  if (name.includes('ETF') || name.includes('智驾')) return 'ETF & EV';
+  if (name.includes('ETF') || name.includes('智驾') || name.includes('驾驶') || name.includes('电动化')) return 'ETF & EV';
   return 'Other';
 };
 const groups = ['All', 'Embodied AI', 'Semis & Compute', 'Financials & Dividend', 'Consumer & Internet', 'Resources & Cyclicals', 'ETF & EV'];
