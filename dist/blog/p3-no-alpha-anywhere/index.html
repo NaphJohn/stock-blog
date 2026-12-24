@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="zh" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>实盘踩坑手记（三）：我换了 14 个信号，没有一个能用 · 股市笔记</title><meta name="description" content="把「离前高多远」换成动量、反转、低波动、趋势、择时等 14 个经典信号，用 IC + 组合 + 稳健性三重检验逐个筛：全部失败。真正的原因是池子收益重尾——超额全来自每期最赚的 1-3 只，且事前无法识别。"><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/" class="brand">股市笔记</a> <nav> <a href="/stock-blog/">实盘踩坑手记</a> <span class="lang-switch"> <span class="cur">中文</span><span class="sep">/</span><a href="/stock-blog/en/blog/p3-no-alpha-anywhere">English</a> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：实盘踩坑手记</span> <h1>实盘踩坑手记（三）：我换了 14 个信号，没有一个能用</h1> <time datetime="2026-12-24">2026年12月24日</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>本节为《实盘踩坑手记》第 3 节（免费）。上一篇结尾我写了一句「方向不在调参数，而在于换一个不依赖『离前高多远』的信号」——这一篇就是那个承诺的答卷：<strong>换了，换了 14 个，一个都没过。</strong></p>
+</blockquote>
+<p><strong>结论先行</strong>：我用 155 只个股、624 个交易日（2024-06 至 2026-12）重测了 14 个经典截面信号——动量、反转、RSI、低波动、趋势、流动性、Sharpe、择时。逐个做 IC 显著性 + 组合收益 + 稳健性三重检验：</p>
+<ul>
+<li><strong>没有一个信号通过</strong>。IC 显著的（REV21 t=8.05）在组合层零单调性；组合好看的（MOM252 Top5 超额 +4.99%）IC 不显著、且剔除 5 只票后归零</li>
+<li>三个「看起来有 alpha」的假象，全部来自<strong>数据污染</strong>和<strong>极端日</strong></li>
+<li>真正的病根：<strong>这个池子的超额全来自每期最赚的 1-3 只极端牛股</strong>。全池等权超额 +1.97%（t=3.71），但中位数超额只有 <strong>+0.02%（t=0.03）</strong></li>
+</ul>
+<p>上一节我说「排序是负贡献」。这一节要说得更彻底：<strong>换任何排序都没用，因为赢的那几只事前看不出来。</strong></p>
+<h2 id="0-这次要验证什么">0. 这次要验证什么</h2>
+<p>上一节的结论是：0.85 阈值（现价 ÷ 52 周高）这个信号没有 alpha，TOP3 榜单甚至跑输随机抽 3 只。</p>
+<p>但那个结论有个漏洞：<strong>它只否定了「离前高多远」这一个信号</strong>。如果换一个信号就有 alpha，那系统还有救——只是选错了特征。</p>
+<p>所以这一节的任务很明确：找一批**不依赖「离前高」**的信号，用严格的方法筛一遍，看有没有能用的。</p>
+<h2 id="1-先把池子洗干净">1. 先把池子洗干净</h2>
+<p>上一节我吃过亏：数据里混了不该混的东西。这次先清场。</p>
+<p><strong>剔除了两类污染</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>污染源</th><th>例子</th><th>为什么必须剔</th></tr></thead><tbody><tr><td>国债逆回购</td><td>sh204001</td><td>日波动率 -17.5%（价格 1.4 元附近），混进波动率信号里直接刷出假显著</td></tr><tr><td>ETF</td><td>sh518850 / sz159655 等</td><td>波动率天然比个股低一个量级，会长期霸占「低波动」榜单前排，但收益只有个股的 3/4</td></tr></tbody></table>
+<p>清完剩下 <strong>155 只个股</strong>。</p>
+<p><strong>检验口径</strong>（与上一节一致，便于对比）：</p>
+<ul>
+<li>信号日 d 只用 d 及之前的 K 线（无前视）</li>
+<li>次日开盘价成交，持有 H 个交易日（H=20 / 60）后收盘卖出</li>
+<li>截面排序：每天在全池里按信号值排序取 TopN 等权</li>
+<li>基准：同一天全池等权 + 沪深300（A股）/ 恒生（港股）</li>
+</ul>
+<h2 id="2-第一关ic-显著性">2. 第一关：IC 显著性</h2>
+<p>IC（信息系数）= 信号值与未来收益的 Spearman 秩相关，逐日算、取均值、看 t 值。</p>
+<p><strong>H=20 的结果（个股池，无污染）</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>IC均值</th><th>t</th><th>判定</th></tr></thead><tbody><tr><td>RSI2</td><td>+0.0160</td><td>+2.03</td><td>勉强显著</td></tr><tr><td>LOWVOL</td><td>+0.0225</td><td>+1.63</td><td>不显著</td></tr><tr><td>MOM252</td><td>+0.0061</td><td>+0.46</td><td>不显著</td></tr><tr><td>REV21</td><td>+0.0033</td><td>+0.32</td><td>不显著</td></tr><tr><td>MOM63</td><td>-0.0542</td><td>-5.03</td><td><strong>显著为负</strong></td></tr><tr><td>TREND</td><td>-0.0370</td><td>-2.86</td><td><strong>显著为负</strong></td></tr><tr><td>LIQUID</td><td>-0.0346</td><td>-4.46</td><td><strong>显著为负</strong></td></tr><tr><td>SHARPE60</td><td>-0.0488</td><td>-4.71</td><td><strong>显著为负</strong></td></tr></tbody></table>
+<p><strong>H=60 的结果</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>IC均值</th><th>t</th><th>判定</th></tr></thead><tbody><tr><td>REV21</td><td>+0.0675</td><td>+8.05</td><td>显著为正</td></tr><tr><td>RSI14</td><td>+0.0526</td><td>+6.06</td><td>显著为正</td></tr><tr><td>LOWVOL</td><td>+0.0508</td><td>+3.78</td><td>显著为正</td></tr><tr><td>NEAR_MA20</td><td>+0.0561</td><td>+6.55</td><td>显著为正</td></tr><tr><td>MOM252</td><td>-0.0297</td><td>-2.58</td><td><strong>显著为负</strong></td></tr><tr><td>MOM63</td><td>-0.0541</td><td>-5.68</td><td><strong>显著为负</strong></td></tr><tr><td>TREND</td><td>-0.0603</td><td>-5.47</td><td><strong>显著为负</strong></td></tr></tbody></table>
+<p>先看两个刺眼的地方：</p>
+<p><strong>第一，H=20 和 H=60 的方向完全相反。</strong> MOM63 在 20 日是 -5.03，在 60 日是 -5.68（同向为负），但 REV21 在 20 日是 +0.32（不显著），在 60 日是 +8.05（显著）。这说明这个池子里<strong>没有跨周期稳定的信号</strong>——一个信号在短周期无效、长周期有效，往往不是「发现了规律」，而是「某个周期上碰巧撞上了」。</p>
+<p><strong>第二，所有「聪明」的信号都是显著为负。</strong> 趋势（TREND）、流动性（LIQUID）、Sharpe（SHARPE60）——这些教科书上的正面因子，在这里全是负的。翻译过来：<strong>买趋势向上的、买流动性好的、买风险调整收益高的，全都跑输。</strong></p>
+<h2 id="3-第二关组合收益这才是真金白银">3. 第二关：组合收益（这才是真金白银）</h2>
+<p>IC 只是相关性，能不能赚钱要看组合。取信号值最高的 TopN 等权持有。</p>
+<p><strong>这里出现了第一个矛盾</strong>：REV21 的 IC 显著（t=8.05），但组合完全不行。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>组合</th><th>收益</th><th>超额</th><th>t</th></tr></thead><tbody><tr><td>REV21 Top3 @H=60</td><td>+7.65%</td><td>-0.77%</td><td>-0.88</td></tr><tr><td>REV21 Top5 @H=60</td><td>+8.43%</td><td>+0.02%</td><td>+0.02</td></tr><tr><td>REV21 Top10 @H=60</td><td>+8.22%</td><td>-0.20%</td><td>-0.41</td></tr><tr><td>全池等权</td><td>+8.42%</td><td>—</td><td>—</td></tr></tbody></table>
+<p><strong>IC 显著、组合零超额</strong>——这不正常，必须查。</p>
+<p>五分位分解一看就明白了：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>分组（1=跌最多）</th><th>H=60 收益</th></tr></thead><tbody><tr><td>组1</td><td>+8.62%</td></tr><tr><td>组2</td><td>+8.64%</td></tr><tr><td>组3</td><td>+8.08%</td></tr><tr><td>组4</td><td>+7.70%</td></tr><tr><td>组5</td><td>+8.62%</td></tr></tbody></table>
+<p><strong>组1 和组5 一模一样</strong>。完全没有单调性。那 IC 的 +8.05 是哪来的？</p>
+<p>按日拆开看，答案出来了：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>子样本</th><th>天数</th><th>组1</th><th>组5</th></tr></thead><tbody><tr><td>IC > 0.3 的日子</td><td>76</td><td><strong>+15.00%</strong></td><td><strong>-5.85%</strong></td></tr><tr><td>IC &#x3C; -0.3 的日子</td><td>21</td><td>+2.31%</td><td>+26.68%</td></tr></tbody></table>
+<p><strong>IC 的显著性来自 76 个极端日。</strong> 在这些天里，跌得最多的确实反弹最多（组1 +15% vs 组5 -5.85%）。但其余 490 天里，这个关系完全消失，两端互相抵消。</p>
+<p>这就是「IC 显著但组合不赚钱」的机制：<strong>秩相关对极端值敏感，而组合收益看的是均值。</strong> 一个信号在少数几天里极强、在多数日子里随机，IC 会给出漂亮的 t 值，但你没法知道哪几天会强。</p>
+<h2 id="4-第二关续动量也不行">4. 第二关（续）：动量也不行</h2>
+<p>IC 不显著但组合看起来好的，是 MOM252（12-1 动量）：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>信号</th><th>H=5</th><th>H=10</th><th>H=20</th><th>H=60</th><th>超额(H=20)</th><th>胜全池</th></tr></thead><tbody><tr><td>MOM252</td><td>+2.18%</td><td>+4.07%</td><td>+6.93%</td><td>+16.53%</td><td>+4.99%</td><td>63.2%</td></tr><tr><td>MOM63</td><td>+1.83%</td><td>+3.13%</td><td>+5.81%</td><td>+12.06%</td><td>+3.08%</td><td>52.8%</td></tr><tr><td>TREND</td><td>+1.61%</td><td>+2.88%</td><td>+5.34%</td><td>+13.63%</td><td>+2.53%</td><td>46.6%</td></tr><tr><td><strong>全池等权</strong></td><td>+0.81%</td><td>+1.45%</td><td>+2.77%</td><td>+8.04%</td><td>—</td><td>—</td></tr></tbody></table>
+<p>MOM252 在 H=20 有 +4.99% 超额，胜率 63%，看起来很像 alpha。<strong>但三项检验全崩</strong>：</p>
+<p><strong>① 分年看，alpha 全在一年里</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>年份</th><th>Top5</th><th>全池</th><th>超额</th></tr></thead><tbody><tr><td>2025</td><td>+3.76%</td><td>+2.98%</td><td><strong>+0.78%</strong></td></tr><tr><td>2026</td><td>+10.67%</td><td>+0.80%</td><td><strong>+9.87%</strong></td></tr></tbody></table>
+<p>2025 年几乎没有超额，2026 年一年爆出来。这不是稳定能力，是撞上了一波。</p>
+<p><strong>② 剔除贡献最大的 5 只票，超额归零</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>处理</th><th>Top5</th><th>全池</th><th>超额</th></tr></thead><tbody><tr><td>全样本</td><td>+6.93%</td><td>+1.98%</td><td>+4.95%</td></tr><tr><td>剔除贡献前 5</td><td>+1.23%</td><td>+1.65%</td><td><strong>-0.42%</strong></td></tr></tbody></table>
+<p>贡献最大的 5 只是：sh601869（196 次，均值 +18.46%）、hk06869（208 次，+15.65%）、sz300903（134 次，+21.11%）、sz002636（81 次，+21.08%）、hk09992（166 次，+7.81%）。</p>
+<p><strong>5 只票撑起了全部超额</strong>——这 5 只本身就是 2026 年那波机器人/AI 行情的龙头，动量信号只是在事后把它们捞出来。</p>
+<p><strong>③ 换手率极低，但不是好事</strong></p>
+<p>Top5 相邻日重合度 90.9%，也就是说这个组合基本就是<strong>长期持有那 5 只</strong>。它不赚钱不是因为交易成本，而是因为它就是把 5 只票的 beta 当成了 alpha。</p>
+<h2 id="5-第三关择时也不行">5. 第三关：择时也不行</h2>
+<p>既然选股不行，那<strong>择时</strong>呢？市场不好的时候空仓，好的时候持仓。</p>
+<p>用沪深300 做择时指标（价格 > MA60 / MA120 / 60日动量 > 0），测「信号 ON 才持全池」：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>条件</th><th>ON 时全池收益</th><th>OFF 时全池收益</th></tr></thead><tbody><tr><td>价格 > MA60</td><td>324天 +1.79%</td><td>231天 <strong>+4.60%</strong></td></tr><tr><td>价格 > MA120</td><td>376天 +2.36%</td><td>179天 <strong>+4.22%</strong></td></tr><tr><td>60日动量 > 0</td><td>309天 +1.76%</td><td>246天 <strong>+4.46%</strong></td></tr></tbody></table>
+<p><strong>全部反向。</strong> 均线之上时买，收益 +1.79%；均线之下时买，收益 +4.60%。</p>
+<p>按「价格/MA60」分档更明显：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>位置</th><th>天数</th><th>收益</th></tr></thead><tbody><tr><td>&#x3C; 0.95</td><td>54</td><td>+3.40%</td></tr><tr><td>0.95 ~ 1.00</td><td>177</td><td><strong>+4.97%</strong></td></tr><tr><td>1.00 ~ 1.05</td><td>228</td><td><strong>+1.39%</strong></td></tr><tr><td>> 1.05</td><td>96</td><td>+2.73%</td></tr></tbody></table>
+<p>最好的买点是<strong>刚好跌破 MA60 的那一段</strong>（0.95<del>1.00，+4.97%），最差的是<strong>刚站上 MA60 的那一段</strong>（1.00</del>1.05，+1.39%）。</p>
+<p>择时策略的表现也就可想而知：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>策略</th><th>均值</th></tr></thead><tbody><tr><td>MA60 择时</td><td>+1.04%</td></tr><tr><td>MA120 择时</td><td>+1.60%</td></tr><tr><td>全程持仓</td><td><strong>+2.96%</strong></td></tr></tbody></table>
+<p><strong>择时全部跑输全程持仓</strong>——因为择时让你在「均线之上」时买入，而那正是收益最差的位置。</p>
+<h2 id="6-真正的原因池子收益是重尾的">6. 真正的原因：池子收益是重尾的</h2>
+<p>到这里，14 个信号全军覆没。但我一直在问一个问题：<strong>如果连「随机抽」都赢不了，那这个池子凭什么有 +1.97% 的超额？</strong></p>
+<p>答案在上一节就露过头：<strong>全池等权 +2.58% vs 沪深300 +0.63%，t=16.16。</strong> 看起来池子有强 alpha。</p>
+<p>但加上一个中位数就崩了：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>指标</th><th>数值</th></tr></thead><tbody><tr><td>全池等权（20日）</td><td>+2.58%</td></tr><tr><td><strong>全池中位数</strong></td><td><strong>+0.55%</strong></td></tr><tr><td>沪深300</td><td>+0.63%</td></tr><tr><td>等权超额</td><td>+1.97%（t=16.16）</td></tr><tr><td><strong>中位超额</strong></td><td><strong>+0.02%（t=0.03）</strong></td></tr></tbody></table>
+<p><strong>中位数超额是 0。</strong> 也就是说：<strong>这个池子里「一半以上的股票」表现和沪深300 一样，超额全部来自少数几只涨了 50%-180% 的极端牛股。</strong></p>
+<p>用不重叠样本（每 20 个交易日取一天，n=31）验证，结果一致：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>处理</th><th>20日收益</th></tr></thead><tbody><tr><td>全池等权</td><td>+2.61%</td></tr><tr><td>剔除每期最赚 1 只</td><td>+2.11%</td></tr><tr><td>剔除每期最赚 3 只</td><td>+1.49%</td></tr><tr><td>剔除每期最赚 5 只</td><td>+1.04%</td></tr></tbody></table>
+<p><strong>剔除最赚的 5 只，收益就从 +2.61% 掉到 +1.04%。</strong> 而 155 只票里，每期最赚 5 只只占 3%。</p>
+<p>这就是全部谜题的答案：</p>
+<blockquote>
+<p><strong>0.85 阈值的病根不是「依赖离前高」这个特征选错了，而是这个池子的收益结构是重尾的——alpha 集中在少数极端赢家身上，而「谁是赢家」事前无法用任何截面排序稳定识别。</strong></p>
+</blockquote>
+<h2 id="7-事后最赚的那几只事前有什么特征">7. 事后最赚的那几只，事前有什么特征？</h2>
+<p>最后一个问题：那些极端牛股，事前有没有蛛丝马迹？</p>
+<p>我取了每期事后最赚的 3 只（共 93 个样本），对比其余 4655 个样本的事前特征：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>特征</th><th>事后最赚3只</th><th>其余</th></tr></thead><tbody><tr><td>63日动量</td><td><strong>+24.9%</strong></td><td>+8.1%</td></tr><tr><td>20日波动率</td><td><strong>3.76%</strong></td><td>2.66%</td></tr><tr><td>21日反转（负=在跌）</td><td><strong>-12.3%</strong></td><td>-2.1%</td></tr><tr><td>位置（现价/52周高）</td><td>0.781</td><td>0.779</td></tr><tr><td>价格</td><td>44.09</td><td>56.06</td></tr></tbody></table>
+<p>有差异：<strong>它们事前动量更高（+24.9%）、波动更大（3.76%）、最近在跌（-12.3%）</strong>。</p>
+<p>但注意两个事实：</p>
+<ol>
+<li><strong>位置均值几乎一样</strong>（0.781 vs 0.779）——这再次说明「离前高多远」根本不携带信息</li>
+<li>这些差异<strong>在组合层面无法兑现</strong>：用 mom63 排序（MOM63 信号）IC 是 -5.03（显著为负）；用 rev21 排序组合零超额</li>
+</ol>
+<p>这就是量化里最经典的陷阱：<strong>事后能找到差异，事前无法利用。</strong> 因为「高动量 + 高波动 + 最近在跌」这个组合在池子里有几百个样本，你没法知道哪 3 个会成为那 93 个。</p>
+<h2 id="8-所以现在的结论是什么">8. 所以现在的结论是什么</h2>
+<p>把三节的结论连起来：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>节</th><th>结论</th></tr></thead><tbody><tr><td>一</td><td>8 个实盘坑：52周高失真、跨境 ETF 溢价、债基排行榜陷阱……</td></tr><tr><td>二</td><td>0.85 阈值无 alpha；TOP3 榜单跑输随机抽 3 只；四个根因</td></tr><tr><td><strong>三</strong></td><td><strong>换 14 个信号也不行；病根是池子收益重尾，不是特征选错</strong></td></tr></tbody></table>
+<p><strong>这套系统的问题不是「信号不好」，而是「这个池子的收益分布里，alpha 集中在事后才看得见的少数极端赢家」。</strong> 任何截面排序都做不到「事前挑出那几只」，因为可用的信息（动量/波动/反转）在事前是噪声。</p>
+<p>那这套系统还有用吗？有，但<strong>用途必须改</strong>：</p>
+<ol>
+<li><strong>它是个风控工具，不是选股工具。</strong> 0.85 阈值能告诉你「哪些标的现在离前高远、止损该放哪」，这是位置信息，不是收益信息</li>
+<li><strong>它是个「避免大错」的工具。</strong> 中位数 +0.55% vs 等权 +2.58% 说明：<strong>你买这个池子里的任何一只，大概率只是跟上市场；但如果你分散持有整个池子，就能吃到那 1-3 只极端牛股。</strong> 所以正确用法是<strong>等权持有整个池子</strong>，而不是试图挑出最好的 3 只</li>
+<li><strong>别在参数上花时间。</strong> 我试过止盈调窄（-1.67%）、止损放宽（更差）、换信号（全失败）——这些都是「在错误的层面上优化」</li>
+</ol>
+<h2 id="9-我接下来要做什么">9. 我接下来要做什么</h2>
+<p>说点实际的：</p>
+<p><strong>短期（已做）</strong>：把「最值得买」改名为「当前可执行的风控清单」，附上回测警告块。这是诚实，不是认输——它仍然是唯一有用的部分。</p>
+<p><strong>中期</strong>：如果要做选股，方向不是换截面信号，而是<strong>换池子</strong>。这个池子是「用户关注的 86 只科技股」，本身就是一个重尾分布——它包含了 2026 年那波 AI/机器人行情的全部赢家，也包含了全部输家。要在这里面找 alpha，等于在一个已经被充分定价的池子里找定价错误。</p>
+<p><strong>长期</strong>：真正的 alpha 来源可能是<strong>非价格信息</strong>——财报、订单、产业链调研、政策变化。价格序列里的截面信号（动量/反转/波动）已经被学术界研究了 50 年，A股散户能拿到的免费数据里，几乎不存在未被定价的截面 alpha。</p>
+<p>最后说一句可能不太中听的话：<strong>我用了三节文章，证明了一件很朴素的事——「便宜」（离前高远）不等于「会涨」。</strong> 这是价值投资里最基础的一课，但我是在把自己的系统回测了三遍之后，才真正承认它。</p>
+<hr>
+<p><strong>方法论附录</strong>：本节脚本在 <code>/Users/hangkai/WorkBuddy/Claw/_bt/</code>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>newsig.py</code></td><td>14 个信号的截面 IC 与组合收益扫描</td></tr><tr><td><code>newsig_robust.py</code></td><td>稳健性检验（分年、TopN 敏感性、贡献集中度）</td></tr><tr><td><code>newsig_ic_scan.py</code></td><td>IC 扫描（含逆回购/ETF 污染版本，用于对比）</td></tr><tr><td><code>lowvol_test.py</code></td><td>LOWVOL 深度检验（暴露 ETF 污染）</td></tr><tr><td>数据</td><td><code>/tmp/bt_kline_cache/</code>（204 只 × 701 根前复权日K，2024-01-31 起）</td></tr></tbody></table>
+<p>关键口径：个股池 155 只（剔除 ETF 与国债逆回购）、624 个交易日、次日开盘成交、无前视。</p>
+<blockquote>
+<p>免责声明：本文是对自身量化信号系统的回测审计，记录的是这套规则在 2024-2026 行情中的实际表现，不构成任何投资建议。历史回测不预示未来收益。</p>
+</blockquote> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：实盘踩坑手记（共 3 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/blog/p1-pitfalls">实盘踩坑手记（一）：那些被写进纪律里的教训</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p2-backtest-audit">实盘踩坑手记（二）：我把自己的选股榜单回测了一遍，它跑输随机抽样</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p3-no-alpha-anywhere">实盘踩坑手记（三）：我换了 14 个信号，没有一个能用</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer> </body></html>
