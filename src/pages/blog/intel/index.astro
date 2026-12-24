@@ -1,0 +1,77 @@
+---
+import SiteHeader from '../../../components/SiteHeader.astro';
+
+const base = import.meta.env.BASE_URL;
+const intelMods = import.meta.glob('../intel-*.md', { eager: true }) as Record<string, any>;
+const intel = Object.entries(intelMods)
+  .map(([key, mod]) => {
+    const slug = key.split('/').pop()!.replace('.md', '');
+    return {
+      href: base + 'blog/' + slug,
+      title: mod.frontmatter?.title ?? slug,
+      date: mod.frontmatter?.pubDate ?? '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+---
+
+<!doctype html>
+<html lang="zh" style={`--bg-url:url('${base}24solar-bg.png')`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>每日市场情报 · 全部 {intel.length} 期</title>
+    <meta name="description" content="每日市场情报归档：股东福利、国家队 ETF 净流入、近期分红日历、IC 贴水测算、红利指数股息率，每交易日一篇合刊。" />
+    <style is:global>
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: var(--bg-url);
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+        opacity: 0.07;
+        z-index: -1;
+        pointer-events: none;
+      }
+      body { font-family: var(--font-sans, system-ui, sans-serif); color: var(--fg); background: var(--bg); }
+      main { max-width: 800px; margin: 0 auto; padding: 32px 16px; }
+      h1 { font-size: 28px; margin: 0 0 12px; }
+      .series-tag { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 0 24px; }
+      .post-list { list-style: none; padding: 0; margin: 0; }
+      .post-list li { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: var(--bg); }
+      .post-list a { color: var(--accent); text-decoration: none; font-size: 15px; line-height: 1.6; }
+      .post-list a:hover { text-decoration: underline; }
+      .post-list .date { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .foot-note { color: var(--muted); font-size: 13px; margin-top: 32px; text-align: center; }
+      footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 16px; border-top: 1px solid var(--border); margin-top: 24px; }
+    </style>
+  </head>
+  <body>
+    <SiteHeader lang="zh" altLang="English" altHref="/en/blog/intel/" />
+    <main>
+      <h1>每日市场情报 · 全部 {intel.length} 期</h1>
+      <p class="series-tag">系列 · 共 {intel.length} 篇（持续更新）。每交易日盘后一篇合刊，固定跟踪五个板块：股东福利公告、国家队 ETF 净流入、近期分红与除权除息日历、IC 贴水测算、红利指数股息率。事件驱动板块当日无新增时明确标注，不凑数、不推测。每周六另有一篇中英双版周总结。</p>
+      <ul class="post-list">
+        {intel.map((p) => (
+          <li><a href={p.href}>{p.title}</a><div class="date">{p.date}</div></li>
+        ))}
+      </ul>
+      <p class="foot-note">⚠️ 本站所有内容仅供学习与娱乐，不构成任何投资、理财或交易建议。市场有风险，决策需谨慎。</p>
+    </main>
+    <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer>
+  </body>
+</html>

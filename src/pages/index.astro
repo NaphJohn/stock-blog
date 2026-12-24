@@ -3,6 +3,19 @@ import SiteHeader from '../components/SiteHeader.astro';
 import TodayBadge from '../components/TodayBadge.astro';
 const base = import.meta.env.BASE_URL;
 
+// 每日市场情报：日更系列自动归档，新增 md 即自动出现在首页与归档页，无需手写注册。
+const intelMods = import.meta.glob('./blog/intel-*.md', { eager: true }) as Record<string, any>;
+const intel = Object.entries(intelMods)
+  .map(([key, mod]) => {
+    const slug = key.split('/').pop()!.replace('.md', '');
+    return {
+      href: base + 'blog/' + slug,
+      title: mod.frontmatter?.title ?? slug,
+      date: mod.frontmatter?.pubDate ?? '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
 // 专栏章节：前 4 节免费，后面打赏付费。
 const course = {
   name: '基金策略 · 四步定投实战',
@@ -71,6 +84,10 @@ const modules = [
     icon: '🧮', title: '量化买卖点手记', desc: '把买卖点写成可执行公式：52 周高阈值、P1/P2/P3 分层、网格与定投矩阵，附实盘信号实例（2026-12-01 修订）。',
     href: base + 'blog/q1-buy-sell-system', cta: '看规则全貌 →'
   },
+  {
+    icon: '📡', title: '每日市场情报', desc: '股东福利、国家队 ETF 净流入、分红日历、IC 贴水、红利指数股息率，每交易日一篇合刊，已更新 ' + intel.length + ' 期；每周六另出中英双版总结。',
+    href: base + 'blog/intel/', cta: '查看全部 →', accent: true
+  },
 ];
 
 const zsxqUrl = 'https://wx.zsxq.com/group/48882485424288/topic/14425514214418582'; // 知识星球「投机者的自我修养」(group 48882485424288)
@@ -130,6 +147,17 @@ const zsxqUrl = 'https://wx.zsxq.com/group/48882485424288/topic/1442551421441858
         <p><b>推荐路径</b>：先看「从零开始学指标」建立语汇 → 再读《四步定投》掌握框架 → 用「动态选股」工具落地实操；进阶读《量化买卖点手记》看规则全貌，再读《实盘踩坑手记》看这些规则是怎么被坑出来的。</p>
       </section>
 
+      <!-- 每日市场情报：最新一期（自动取 glob 首条）-->
+      <section class="intel-latest">
+        <h2>📡 每日市场情报 · 最新一期</h2>
+        {intel.length > 0 ? (
+          <p><a href={intel[0].href}>{intel[0].title}</a><span class="date">{intel[0].date}</span></p>
+          <p class="more"><a href={`${base}blog/intel/`}>查看全部 {intel.length} 期 →</a></p>
+        ) : (
+          <p>暂无更新，每交易日盘后发布。</p>
+        )}
+      </section>
+
       <section class="zsxq-cta">
         <h2>🪐 想要更系统的陪伴式学习？</h2>
         <p>欢迎加入知识星球「<b>投机者的自我修养</b>」：缠论 8 讲深度稿 + 每周全池位置扫描 + 方法论答疑 + 调仓思路复盘 + 季度直播。不预测涨跌，只打磨位置感、赔率与纪律。凭博客解锁码 <b>gushi2026ch</b> 加入可<b>享 5 折</b>。</p>
@@ -166,6 +194,15 @@ const zsxqUrl = 'https://wx.zsxq.com/group/48882485424288/topic/1442551421441858
       .path-mini { max-width: 800px; margin: 24px auto 0; padding: 0 16px; }
       .path-mini p { font-size: 14px; color: var(--fg); line-height: 1.8; background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin: 0; }
       .path-mini b { color: var(--accent); }
+
+      /* 每日市场情报最新一期 */
+      .intel-latest { max-width: 800px; margin: 24px auto 0; padding: 0 16px; }
+      .intel-latest h2 { font-size: 17px; margin: 0 0 10px; }
+      .intel-latest p { font-size: 14px; line-height: 1.8; margin: 0 0 6px; }
+      .intel-latest a { color: var(--accent); text-decoration: none; }
+      .intel-latest a:hover { text-decoration: underline; }
+      .intel-latest .date { color: var(--muted); font-size: 12px; margin-left: 10px; }
+      .intel-latest .more { font-size: 13px; font-weight: 600; }
 
       .foot-note { color: var(--muted); font-size: 13px; margin-top: 36px; text-align: center; }
       .zsxq-cta { margin-top: 28px; padding: 22px; border: 1px solid #7c3aed; border-radius: 12px; background: rgba(124,58,237,0.07); }

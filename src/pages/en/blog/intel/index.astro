@@ -1,0 +1,65 @@
+---
+import SiteHeader from '../../../../components/SiteHeader.astro';
+
+const base = import.meta.env.BASE_URL;
+const intelMods = import.meta.glob('../../../blog/intel-*.md', { eager: true }) as Record<string, any>;
+const intel = Object.entries(intelMods)
+  .map(([key, mod]) => {
+    const slug = key.split('/').pop()!.replace('.md', '');
+    return {
+      href: base + 'blog/' + slug,
+      title: mod.frontmatter?.title ?? slug,
+      date: mod.frontmatter?.pubDate ?? '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>Daily Market Intel · All {intel.length} Issues</title>
+    <meta name="description" content="Archive of daily market intel (Chinese): shareholder perks, state-team ETF inflows, dividend calendar, IC futures basis and dividend-index yields." />
+    <style is:global>
+      body { font-family: var(--font-sans, system-ui, sans-serif); color: var(--fg); background: var(--bg); }
+      main { max-width: 800px; margin: 0 auto; padding: 32px 16px; }
+      h1 { font-size: 28px; margin: 0 0 12px; }
+      .series-tag { color: var(--muted); font-size: 14px; line-height: 1.8; margin: 0 0 24px; }
+      .post-list { list-style: none; padding: 0; margin: 0; }
+      .post-list li { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: var(--bg); }
+      .post-list a { color: var(--accent); text-decoration: none; font-size: 15px; line-height: 1.6; }
+      .post-list a:hover { text-decoration: underline; }
+      .post-list .date { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .foot-note { color: var(--muted); font-size: 13px; margin-top: 32px; text-align: center; }
+      footer { text-align: center; color: var(--muted); font-size: 13px; padding: 32px 16px; border-top: 1px solid var(--border); margin-top: 24px; }
+    </style>
+  </head>
+  <body>
+    <SiteHeader lang="en" altLang="中文" altHref="/blog/intel/" />
+    <main>
+      <h1>Daily Market Intel · All {intel.length} Issues</h1>
+      <p class="series-tag">A continuously updated series, published after each trading day <b>in Chinese</b>. Five fixed sections: shareholder perk announcements, state-team ETF net inflows, the dividend and ex-dividend calendar, IC futures basis, and dividend-index yields. Event-driven sections say so explicitly when there is nothing new. A bilingual weekly summary is published every Saturday.</p>
+      <ul class="post-list">
+        {intel.map((p) => (
+          <li><a href={p.href}>{p.title}</a><div class="date">{p.date}</div></li>
+        ))}
+      </ul>
+      <p class="foot-note">⚠️ Everything here is for learning and fun only — not investment, financial or trading advice. Markets are risky; decide carefully.</p>
+    </main>
+    <footer>© 2026 Market Notes · Hosted on GitHub Pages</footer>
+  </body>
+</html>
