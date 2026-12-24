@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="zh" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>实盘踩坑手记（二）：我把自己的选股榜单回测了一遍，它跑输随机抽样 · 股市笔记</title><meta name="description" content="对 251 条历史「最值得买」信号做全量回测：胜率 20%、-7% 止损触发率 82%、TOP3 榜单跑输在买点池里随机抽 3 只。四个根因与三处已上线的修正。"><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/" class="brand">股市笔记</a> <nav> <a href="/stock-blog/">实盘踩坑手记</a> <span class="lang-switch"> <span class="cur">中文</span><span class="sep">/</span><a href="/stock-blog/en/blog/p2-backtest-audit">English</a> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：实盘踩坑手记</span> <h1>实盘踩坑手记（二）：我把自己的选股榜单回测了一遍，它跑输随机抽样</h1> <time datetime="2026-12-24">2026年12月24日</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>本节为《实盘踩坑手记》第 2 节（免费）。上一篇讲的是「看错方向」的坑，这一篇讲一个更难受的：<strong>系统没看错任何方向，它只是没有 alpha。</strong></p>
+</blockquote>
+<p><strong>结论先行</strong>：我把自己每天邮件里那个「最值得买的 3 只」榜单，从 2026-07-16 到 2026-12-23 的全部 251 条信号抓出来，用前复权日 K 线做了一次全量回测。结果是：</p>
+<ul>
+<li>按邮件写的纪律执行（-7% 止损 / +30% 止盈），<strong>均值 -2.53%、胜率 20%、盈亏比 0.54</strong></li>
+<li><strong>-7% 止损触发率 82%</strong>，其中 117 条在 5 个交易日内就被打掉</li>
+<li>20 日最大回撤均值 <strong>-19.1%</strong>，85% 的信号回撤超过 -10%</li>
+<li>决定性实验：TOP3 榜单 <strong>-1.73%</strong> &#x3C; 全池买点等权 <strong>-0.79%</strong> &#x3C; 随机抽 3 只 <strong>-0.33%</strong></li>
+</ul>
+<p>最后一行是最要命的：<strong>我精心排序出来的榜单，不如在买点池里闭眼抽 3 只。</strong></p>
+<h2 id="0-这套系统原本长什么样">0. 这套系统原本长什么样</h2>
+<p>先说清楚被审计的是什么。监控脚本每天两封邮件（盘中 11:00、收盘前 14:45），全池 86 只、31 个板块，核心逻辑是：</p>
+<ul>
+<li><strong>买点</strong> = 锚定高点 × 0.85（正常标的用 52 周高；现价 &#x3C; 0.55×52 周高的深跌股改用近 1 月高）</li>
+<li><strong>分档建仓</strong> = 首笔⅓ / 二笔⅓ / 末笔⅓，每档配联动止损</li>
+<li><strong>卖点</strong> = 锚定高 × 0.97 或 买入价 × 1.30，取先到</li>
+<li><strong>买点硬条件</strong> = 已进首笔区 <strong>且</strong> 站上 MA20</li>
+<li><strong>TOP3 榜单</strong> = 从买点列表里按「性价比」排序取前 3，给出下单价、止损位、R:R、建议仓位</li>
+</ul>
+<p>这套东西跑了五个月，每天都准时发出来，格式漂亮、逻辑自洽、每一条都能追溯到公式。<strong>问题在于：从来没有人问过它赚不赚钱。</strong></p>
+<h2 id="1-回测怎么做才不算自欺欺人">1. 回测怎么做才不算自欺欺人</h2>
+<p>几个口径先立住，否则回测结论可以随便被推翻：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>口径</th><th>选择</th><th>为什么</th></tr></thead><tbody><tr><td>成交价</td><td>信号日<strong>次日开盘价</strong></td><td>信号在 11:00 或 14:45 发出，盘中不可能按收盘价成交</td></tr><tr><td>复权</td><td>前复权（qfq）</td><td>不复权对 ETF 份额折算严重失真，实测偏差可达 200%</td></tr><tr><td>止损判定</td><td>日内 low ≤ 止损价即触发</td><td>保守：同日既触止损又触止盈时，按<strong>先止损</strong>算</td></tr><tr><td>基准</td><td>A 股用沪深 300、港股用恒生指数</td><td>排除「只是大盘跌了」这个解释</td></tr><tr><td>样本去重</td><td>同一天同代码只留一条</td><td>盘中/收盘两封邮件会有重复</td></tr><tr><td>参数来源</td><td>只用信号日<strong>已可知</strong>的信息</td><td>防止前视偏差</td></tr></tbody></table>
+<p><strong>基准对比是这一步的关键</strong>。如果不比基准，-11% 的「至今收益」可以被解释成「市场不好」。所以我做了同期限的配对比较。</p>
+<h2 id="2-结果信号跑输基准而且越拿越糟">2. 结果：信号跑输基准，而且越拿越糟</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>持有期</th><th>信号均值</th><th>基准均值</th><th>超额</th><th>超额胜率</th></tr></thead><tbody><tr><td>+5 日</td><td>-1.39%</td><td>-0.48%</td><td>-0.91%</td><td>42%</td></tr><tr><td>+10 日</td><td>-0.84%</td><td>-1.22%</td><td>+0.38%</td><td>44%</td></tr><tr><td>+20 日</td><td>+0.21%</td><td>-2.16%</td><td>+2.37%</td><td>43%</td></tr><tr><td>+40 日</td><td>-2.49%</td><td>-3.84%</td><td>+1.35%</td><td>41%</td></tr><tr><td><strong>+60 日</strong></td><td><strong>-16.74%</strong></td><td><strong>-8.04%</strong></td><td><strong>-8.69%</strong></td><td><strong>30%</strong></td></tr></tbody></table>
+<p>20 日以内有微弱正超额（+2.37%），但<strong>超额胜率始终不到 45%</strong> —— 也就是说这点正超额是少数大赢家拉出来的，不是系统稳定的选股能力。而且一旦拿到 60 日，超额直接掉到 <strong>-8.69%</strong>，超额胜率 30%。</p>
+<p>翻译成人话：<strong>这个榜单选的标的，短期有点反弹，中期一定跑输。</strong></p>
+<h2 id="3-决定性实验榜单-vs-随机">3. 决定性实验：榜单 vs 随机</h2>
+<p>光说「跑输基准」还不够狠，因为基准是指数、池子里是股票，两者波动率本来不同。所以我做了个更严格的对照。</p>
+<p>在历史每一天，用当日 K 线复现「买点判定」（现价 ≤ 买点 且 站上 MA20），得到当天全池所有买点候选，然后比较三种选法：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>选股方式</th><th>样本</th><th>均值</th><th>胜率</th></tr></thead><tbody><tr><td>TOP3 榜单（邮件实际推荐）</td><td>327</td><td><strong>-1.73%</strong></td><td>21%</td></tr><tr><td>全池买点等权</td><td>4973</td><td>-0.79%</td><td>25%</td></tr><tr><td>随机抽 3 只</td><td>327</td><td><strong>-0.33%</strong></td><td>27%</td></tr></tbody></table>
+<p>样本：180 只全池、4973 个买点候选、109 个交易日。配对比较（同一天）：TOP3 日均 -1.73% vs 全池买点 -0.99%，<strong>差异 >0 的天数只占 28%</strong>。</p>
+<p><strong>结论：排序本身是负贡献。</strong> 那套「可信度折扣 + 实用系数」的排序公式，不是在挑更好的标的，而是在把更差的标的排到前面。</p>
+<h2 id="4-四个根因">4. 四个根因</h2>
+<h3 id="根因一rr-全部封顶排序早就失去区分度">根因一：R:R 全部封顶，排序早就失去区分度</h3>
+<p>止盈统一按 +30% 封顶，止损固定 -7%，于是 R:R = 0.30 ÷ 0.07 = <strong>4.29</strong>。榜单上每一只都是 <code>4.3*</code>，整齐得像假数据。</p>
+<p>这不是我的猜测——<strong>脚本自己的注释里早就写明了</strong>：</p>
+<blockquote>
+<p>第二版改成也按封顶算 → 所有深跌股都取 min(锚×0.97, +30%) = +30%，R:R 恒等于 3.21，整列同一数字、排序退化为随机。</p>
+</blockquote>
+<p>明知道排序退化成随机，还是继续用了两个月。<strong>这是最贵的一课：一个数字看起来精确，不代表它携带信息。</strong></p>
+<h3 id="根因二-7-止损和标的波动率严重错配">根因二：-7% 止损和标的波动率严重错配</h3>
+<p>信号池里的标的波动有多大？按年化波动率分组：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>年化波动率</th><th>样本</th><th>+20 日均值</th><th>止损率</th><th>20 日回撤</th></tr></thead><tbody><tr><td>&#x3C;25%</td><td>14</td><td>-1.36%</td><td>57%</td><td>-11.6%</td></tr><tr><td>25–35%</td><td>25</td><td>-4.96%</td><td>68%</td><td>-14.1%</td></tr><tr><td>35–50%</td><td>66</td><td>-8.35%</td><td>77%</td><td>-17.9%</td></tr><tr><td>50–70%</td><td>56</td><td>-6.88%</td><td>80%</td><td>-15.1%</td></tr><tr><td><strong>>70%</strong></td><td><strong>87</strong></td><td><strong>+11.57%</strong></td><td><strong>94%</strong></td><td><strong>-25.3%</strong></td></tr></tbody></table>
+<p>波动率 >70% 的有 87 只，占三分之一。日内振幅 >6% 的有 93 只。<strong>在日内振幅 6% 的标的上放 -7% 止损，等于把它放在日常波动里</strong>——94% 触发率就是这个原因。</p>
+<p>我试过把止损放宽，结果更糟：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>止损</th><th>均值</th><th>胜率</th><th>盈亏比</th></tr></thead><tbody><tr><td>-3%</td><td>-1.29%</td><td>12%</td><td>0.51</td></tr><tr><td>-7%（原）</td><td>-2.53%</td><td>20%</td><td>0.54</td></tr><tr><td>-15%</td><td>-5.19%</td><td>29%</td><td>0.47</td></tr><tr><td>-25%</td><td>-6.45%</td><td>34%</td><td>0.46</td></tr></tbody></table>
+<p><strong>放宽止损只是把「频繁小亏」换成「偶尔大亏」</strong>。这说明问题不在止损宽度，而在选股本身没有 alpha。</p>
+<h3 id="根因三同一标的连续霸榜样本虚增-51-倍">根因三：同一标的连续霸榜，样本虚增 5.1 倍</h3>
+<p>49 只标的产生了 248 条信号。MINIMAX-W 上榜 25 次、小米集团 20 次、长飞光纤 H 16 次、地平线 12 次、美团 12 次。</p>
+<p>机制很简单：<strong>一只票只要跌破买点，就天天满足条件、天天上榜。</strong> 一只跌了 60% 的票，在榜单上待了 25 天，等于把同一笔亏损重复计算了 25 次。统计上这不是 248 次独立检验，是 49 次。</p>
+<p>这也是为什么「至今均值 -11.5%」看起来那么惨——它被少数几只长期霸榜的深跌股主导了。</p>
+<h3 id="根因四59-的信号是深跌股跌得最惨被当成了最值得买">根因四：59% 的信号是深跌股，「跌得最惨」被当成了「最值得买」</h3>
+<p>按信号日位置（现价 ÷ 52 周高）分组：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>位置</th><th>样本</th><th>+20 日均值</th><th>+20 日胜率</th><th>+60 日均值</th><th>止损率</th></tr></thead><tbody><tr><td><strong>&#x3C;0.55 深跌</strong></td><td><strong>147</strong></td><td>+2.26%</td><td>44%</td><td><strong>-16.18%</strong></td><td><strong>95%</strong></td></tr><tr><td>0.55–0.65</td><td>55</td><td>-5.22%</td><td>35%</td><td>-23.59%</td><td>64%</td></tr><tr><td>0.65–0.75</td><td>41</td><td>-6.09%</td><td>27%</td><td>-9.12%</td><td>68%</td></tr><tr><td>0.75–0.85</td><td>5</td><td>+7.74%</td><td>50%</td><td>—</td><td>20%</td></tr></tbody></table>
+<p>147/248（59%）落在 &#x3C;0.55 的深跌区。这个组短期有反弹（+2.26%），但 <strong>60 日 -16.18%、止损率 95%</strong>——反弹是有的，只是拿不住。</p>
+<p>而 0.55–0.75 这个中间带，<strong>+20 日胜率只有 27%~35%</strong>，是全样本最差的区间：既不是深跌反弹的弹性段，也不是健康回调，是「下跌中段」。<strong>它却被当成买点正常收录。</strong></p>
+<p>排序里的「可信度折扣」把 >100% 空间压到 0.3 折，本意是防「跌得最惨排行榜」，但压不住深跌股占 59% 这件事。</p>
+<h2 id="5-一个让我意外的发现站上-ma20-这个条件是反的">5. 一个让我意外的发现：站上 MA20 这个条件是反的</h2>
+<p>邮件里「买点须同时满足进首笔区 + 站上 MA20」是一条硬条件。回测结果：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>条件</th><th>样本</th><th>+20 日均值</th><th>+20 日胜率</th><th>止损率</th></tr></thead><tbody><tr><td>站上 MA20</td><td>111</td><td><strong>-5.23%</strong></td><td>32%</td><td>72%</td></tr><tr><td>未站上 MA20</td><td>137</td><td><strong>+3.30%</strong></td><td>45%</td><td>90%</td></tr></tbody></table>
+<p>站上 MA20 的组，20 日表现反而更差。当时我加这个条件是想过滤「下跌未止」，但回测期内它过滤掉的是<strong>超跌反弹弹性最大的那批</strong>。</p>
+<p><strong>我要说清楚：这不代表「不该用 MA20」。</strong> 样本只有 111 vs 137，且集中在 2026 下半年这段单边下跌行情里——MA20 过滤在趋势市里有用，在超跌反弹市里有害。真正的教训是：<strong>我从来没验证过这个条件，就把它写成了硬规则。</strong></p>
+<h2 id="6-已经上线的三处修正">6. 已经上线的三处修正</h2>
+<p>修正是必要的，但先把话说在前面：<strong>这三处只能降低伤害，不能创造收益</strong>——全池买点本身在回测期就是亏的。</p>
+<p><strong>① 止损按波动率自适应</strong>（替代固定 -7%）</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>年化波动率</th><th>止损宽度</th></tr></thead><tbody><tr><td>&#x3C;25%</td><td>-6%</td></tr><tr><td>25–35%</td><td>-8%</td></tr><tr><td>35–50%</td><td>-11%</td></tr><tr><td>50–70%</td><td>-14%</td></tr><tr><td>>70%</td><td>-18%</td></tr></tbody></table>
+<p>只用信号日已知的 20 日实现波动率，无前视偏差。回测中把止损触发率从 78% 降到 56%，胜率从 20% 升到 38%，盈亏比从 0.54 升到 0.74。<strong>均值仍是 -2.01%</strong> —— 止损触发率降了，但剩下的亏损变大了。</p>
+<p><strong>② 榜单冷却 20 日</strong>（同一标的不重复霸榜）</p>
+<p>同一标的 20 个自然日内只进一次榜单，状态持久化在 <code>_top_pick_cooldown.json</code>。这直接解决样本虚增问题。</p>
+<p><strong>③ 剔除位置 [0.55, 0.75) 死亡区</strong></p>
+<p>该区间 +20 日胜率仅 27%~35%，既非深跌弹性段也非健康回调，不进榜单。</p>
+<p>另外，邮件里那个表格的标题从「最值得买的 3 只」改成了「<strong>当前可执行的 3 只（风控清单 · 非优选推荐）</strong>」，并附上完整的回测警告块。R:R 列也不再显示整齐的 4.3*，改为按自适应止损重算。</p>
+<h2 id="7-诚实的现状系统没有-alpha我在等什么">7. 诚实的现状：系统没有 alpha，我在等什么</h2>
+<p>把结论摊开说：</p>
+<ol>
+<li><strong>0.85 阈值是位置雷达，不是收益来源。</strong> 它回答「哪些标的现在离前高远」，不回答「买它们能不能赚钱」。这个定位写进上一篇坑⑤，现在有了量化证据。</li>
+<li><strong>榜单的性质变了</strong>——从「最值得买」变成「当前在买点区、止损该放哪」的风控清单。它仍然有用，但用途不同：帮你管仓位和止损，不是帮你选股。</li>
+<li><strong>全池买点整体亏损。</strong> 这不是排序问题，是买点定义问题。要么换信号源，要么承认这套东西只能当风控工具。</li>
+</ol>
+<p>我没有做的事：把回测参数调到好看为止。上面的敏感性测试里，止盈调窄到 +10%~+20% 均值能改善一点（-1.67%），但那是把参数往「更容易止盈」方向拟合——<strong>在历史数据上调出来的最优参数，在未来大概率失效</strong>。所以我保留了 +30%，只动了有明确机制解释的止损宽度。</p>
+<p>如果这套系统要真的有 alpha，方向不在调参数，而在于：<strong>换一个不依赖「离前高多远」的信号</strong>。这是我 2027 年要试的事。</p>
+<hr>
+<p><strong>方法论附录</strong>：回测脚本在 <code>/Users/hangkai/WorkBuddy/Claw/_bt/</code>，5 个文件：<code>parse_signals.py</code>（从 222 份每日存档提取信号）、<code>analyze.py</code>（收益与止损分布）、<code>benchmark.py</code>（基准对比）、<code>mechanism.py</code>（四个根因的分组检验）、<code>selection_test.py</code>（榜单 vs 随机）、<code>discipline.py</code>（按纪律模拟执行与敏感性）。全部用腾讯 ifzq 前复权日 K，可复跑。</p>
+<blockquote>
+<p>免责声明：本文是对自身量化信号系统的回测审计，记录的是这套规则在 2026 下半年行情中的实际表现，不构成任何投资建议。历史回测不预示未来收益。</p>
+</blockquote> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：实盘踩坑手记（共 2 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/blog/p1-pitfalls">实盘踩坑手记（一）：那些被写进纪律里的教训</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p2-backtest-audit">实盘踩坑手记（二）：我把自己的选股榜单回测了一遍，它跑输随机抽样</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer> </body></html>

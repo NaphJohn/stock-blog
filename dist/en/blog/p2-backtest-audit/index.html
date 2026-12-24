@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="en" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>Field Notes (2): I Backtested My Own Stock-Picking List. It Lost to Random Picks. · Market Notes</title><meta name="description" content="A full backtest of 251 historical top-pick signals: 20% win rate, 82% stop-loss hit rate, and the ranked top-3 list underperformed picking 3 names at random. Four root causes and three fixes now live."><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/en/" class="brand">Market Notes</a> <nav> <a href="/stock-blog/en/">Field Notes on Costly Mistakes</a> <span class="lang-switch"> <a href="/stock-blog/blog/p2-backtest-audit">中文</a><span class="sep">/</span><span class="cur">English</span> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：Field Notes on Costly Mistakes</span> <h1>Field Notes (2): I Backtested My Own Stock-Picking List. It Lost to Random Picks.</h1> <time datetime="2026-12-24">December 24, 2026</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>Section 2 of <em>Field Notes on Costly Mistakes</em> (free). Part 1 covered mistakes of direction. This one is harder to admit: <strong>the system didn’t get the direction wrong. It simply had no alpha.</strong></p>
+</blockquote>
+<p><strong>The short version</strong>: I extracted all 251 signals from the “3 best buys” list in my daily monitoring emails, from 2026-07-16 to 2026-12-23, and ran a full backtest on forward-adjusted daily candles. Results:</p>
+<ul>
+<li>Executing the discipline as written (-7% stop / +30% target): <strong>mean -2.53%, win rate 20%, profit factor 0.54</strong></li>
+<li><strong>-7% stop-loss hit rate: 82%</strong> — 117 of those within 5 trading days</li>
+<li>Mean 20-day max drawdown: <strong>-19.1%</strong>; 85% of signals drew down more than -10%</li>
+<li>The decisive test: TOP3 list <strong>-1.73%</strong> &#x3C; equal-weight all buy signals <strong>-0.79%</strong> &#x3C; 3 random picks <strong>-0.33%</strong></li>
+</ul>
+<p>That last line is the one that hurts: <strong>my carefully ranked list did worse than picking 3 names blind from the buy pool.</strong></p>
+<h2 id="0-what-the-system-actually-was">0. What the system actually was</h2>
+<p>To be clear about what got audited. The script sends two emails a day (11:00 intraday, 14:45 pre-close) covering 86 names across 31 sectors:</p>
+<ul>
+<li><strong>Buy level</strong> = anchor high × 0.85 (52-week high normally; for deep-drawdown names below 0.55× the 52-week high, switch to the 1-month high)</li>
+<li><strong>Staged entry</strong> = ⅓ / ⅓ / ⅓, each with a linked stop</li>
+<li><strong>Sell level</strong> = anchor high × 0.97 or entry × 1.30, whichever comes first</li>
+<li><strong>Hard condition</strong> = inside the first-tranche zone <strong>and</strong> above MA20</li>
+<li><strong>TOP3 list</strong> = top 3 from the buy list by “value” ranking, with entry, stop, R:R and position size</li>
+</ul>
+<p>It ran for five months. Punctual, well-formatted, internally consistent, every number traceable to a formula. <strong>The problem: nobody ever asked whether it made money.</strong></p>
+<h2 id="1-making-the-backtest-hard-to-argue-with">1. Making the backtest hard to argue with</h2>
+<p>I fixed the conventions up front, otherwise the conclusions could be waved away:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Convention</th><th>Choice</th><th>Why</th></tr></thead><tbody><tr><td>Fill price</td><td><strong>next day’s open</strong></td><td>Signals fire at 11:00 or 14:45; you cannot fill at the close</td></tr><tr><td>Adjustment</td><td>forward-adjusted (qfq)</td><td>Unadjusted series distort badly on ETF share splits — measured up to 200%</td></tr><tr><td>Stop check</td><td>intraday low ≤ stop triggers</td><td>Conservative: if a bar touches both stop and target, assume <strong>stop first</strong></td></tr><tr><td>Benchmark</td><td>CSI 300 for A-shares, Hang Seng for HK</td><td>Rules out “the market just fell”</td></tr><tr><td>Dedup</td><td>one row per code per day</td><td>The two daily emails overlap</td></tr><tr><td>Parameter source</td><td>only information <strong>known on signal day</strong></td><td>Prevents look-ahead bias</td></tr></tbody></table>
+<p><strong>The benchmark comparison is the load-bearing step.</strong> Without it, -11% “to date” could be explained away as a bad market. So I ran paired same-horizon comparisons.</p>
+<h2 id="2-results-signals-lose-to-the-benchmark-and-the-longer-you-hold-the-worse">2. Results: signals lose to the benchmark, and the longer you hold, the worse</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Horizon</th><th>Signal mean</th><th>Benchmark mean</th><th>Excess</th><th>Excess win rate</th></tr></thead><tbody><tr><td>+5d</td><td>-1.39%</td><td>-0.48%</td><td>-0.91%</td><td>42%</td></tr><tr><td>+10d</td><td>-0.84%</td><td>-1.22%</td><td>+0.38%</td><td>44%</td></tr><tr><td>+20d</td><td>+0.21%</td><td>-2.16%</td><td>+2.37%</td><td>43%</td></tr><tr><td>+40d</td><td>-2.49%</td><td>-3.84%</td><td>+1.35%</td><td>41%</td></tr><tr><td><strong>+60d</strong></td><td><strong>-16.74%</strong></td><td><strong>-8.04%</strong></td><td><strong>-8.69%</strong></td><td><strong>30%</strong></td></tr></tbody></table>
+<p>There is a small positive excess inside 20 days (+2.37%), but <strong>the excess win rate never reaches 45%</strong> — that excess comes from a handful of big winners, not from a repeatable edge. Push to 60 days and the excess falls to <strong>-8.69%</strong> with a 30% win rate.</p>
+<p>In plain terms: <strong>the names this list picks bounce a little in the short run and reliably underperform over the medium term.</strong></p>
+<h2 id="3-the-decisive-test-the-list-vs-random">3. The decisive test: the list vs. random</h2>
+<p>“Lost to the benchmark” isn’t damning enough, because the benchmark is an index and the pool is individual stocks with different volatility. So I ran a stricter control.</p>
+<p>On each historical day, I reproduced the buy condition from that day’s candles (price ≤ buy level <strong>and</strong> above MA20) to get every buy candidate in the pool, then compared three selection methods:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Selection</th><th>Samples</th><th>Mean</th><th>Win rate</th></tr></thead><tbody><tr><td>TOP3 list (what the email recommended)</td><td>327</td><td><strong>-1.73%</strong></td><td>21%</td></tr><tr><td>Equal-weight all buy signals</td><td>4973</td><td>-0.79%</td><td>25%</td></tr><tr><td>3 random picks</td><td>327</td><td><strong>-0.33%</strong></td><td>27%</td></tr></tbody></table>
+<p>Sample: 180 names, 4973 buy candidates, 109 trading days. Paired by day: TOP3 averaged -1.73% vs -0.99% for the full buy pool, and <strong>TOP3 beat the pool on only 28% of days</strong>.</p>
+<p><strong>Conclusion: the ranking itself is a negative contribution.</strong> That “credibility discount × practicality multiplier” formula wasn’t selecting better names — it was pushing worse ones to the top.</p>
+<h2 id="4-four-root-causes">4. Four root causes</h2>
+<h3 id="root-cause-1-rr-was-capped-everywhere-so-the-ranking-had-no-resolution">Root cause 1: R:R was capped everywhere, so the ranking had no resolution</h3>
+<p>Take-profit capped at +30%, stop fixed at -7%, so R:R = 0.30 ÷ 0.07 = <strong>4.29</strong>. Every row on the list showed <code>4.3*</code> — suspiciously tidy.</p>
+<p>This isn’t hindsight. <strong>The script’s own comment said so</strong>:</p>
+<blockquote>
+<p>The second version also capped it → every deep-drawdown name takes min(anchor×0.97, +30%) = +30%, so R:R is constantly 3.21. The whole column shows one number and the ranking degenerates to random.</p>
+</blockquote>
+<p>I knew the ranking had degenerated into noise and kept using it for two more months. <strong>That was the most expensive lesson: a number looking precise does not mean it carries information.</strong></p>
+<h3 id="root-cause-2-the--7-stop-was-mismatched-to-the-volatility-of-what-it-was-trading">Root cause 2: the -7% stop was mismatched to the volatility of what it was trading</h3>
+<p>How volatile is the signal pool? Grouped by annualised volatility:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Annualised vol</th><th>Samples</th><th>+20d mean</th><th>Stop rate</th><th>20d drawdown</th></tr></thead><tbody><tr><td>&#x3C;25%</td><td>14</td><td>-1.36%</td><td>57%</td><td>-11.6%</td></tr><tr><td>25–35%</td><td>25</td><td>-4.96%</td><td>68%</td><td>-14.1%</td></tr><tr><td>35–50%</td><td>66</td><td>-8.35%</td><td>77%</td><td>-17.9%</td></tr><tr><td>50–70%</td><td>56</td><td>-6.88%</td><td>80%</td><td>-15.1%</td></tr><tr><td><strong>>70%</strong></td><td><strong>87</strong></td><td><strong>+11.57%</strong></td><td><strong>94%</strong></td><td><strong>-25.3%</strong></td></tr></tbody></table>
+<p>87 names — a third of the pool — carry volatility above 70%. 93 names have an average intraday range above 6%. <strong>Putting a -7% stop on a name that moves 6% intraday puts it inside ordinary noise.</strong> That’s the 94% hit rate.</p>
+<p>I tried widening the stop. It got worse:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Stop</th><th>Mean</th><th>Win rate</th><th>Profit factor</th></tr></thead><tbody><tr><td>-3%</td><td>-1.29%</td><td>12%</td><td>0.51</td></tr><tr><td>-7% (original)</td><td>-2.53%</td><td>20%</td><td>0.54</td></tr><tr><td>-15%</td><td>-5.19%</td><td>29%</td><td>0.47</td></tr><tr><td>-25%</td><td>-6.45%</td><td>34%</td><td>0.46</td></tr></tbody></table>
+<p><strong>Widening the stop just trades “frequent small losses” for “occasional large ones.”</strong> The problem isn’t stop width — the selection has no alpha.</p>
+<h3 id="root-cause-3-the-same-names-topped-the-list-for-weeks-inflating-the-sample-51">Root cause 3: the same names topped the list for weeks, inflating the sample 5.1×</h3>
+<p>49 distinct names produced 248 signals. MINIMAX-W appeared 25 times, Xiaomi 20, YOFC-H 16, Horizon Robotics 12, Meituan 12.</p>
+<p>The mechanism is simple: <strong>once a name falls below its buy level, it satisfies the condition every day and tops the list every day.</strong> A name down 60% sat on the list for 25 sessions — the same loss counted 25 times. Statistically that isn’t 248 independent tests; it’s 49.</p>
+<p>This is also why “mean to date -11.5%” looks so bad: it’s dominated by a few names that camped on the list.</p>
+<h3 id="root-cause-4-59-of-signals-were-deep-drawdown-names--fallen-the-most-was-read-as-best-value">Root cause 4: 59% of signals were deep-drawdown names — “fallen the most” was read as “best value”</h3>
+<p>Grouped by position on signal day (price ÷ 52-week high):</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Position</th><th>Samples</th><th>+20d mean</th><th>+20d win rate</th><th>+60d mean</th><th>Stop rate</th></tr></thead><tbody><tr><td><strong>&#x3C;0.55 deep</strong></td><td><strong>147</strong></td><td>+2.26%</td><td>44%</td><td><strong>-16.18%</strong></td><td><strong>95%</strong></td></tr><tr><td>0.55–0.65</td><td>55</td><td>-5.22%</td><td>35%</td><td>-23.59%</td><td>64%</td></tr><tr><td>0.65–0.75</td><td>41</td><td>-6.09%</td><td>27%</td><td>-9.12%</td><td>68%</td></tr><tr><td>0.75–0.85</td><td>5</td><td>+7.74%</td><td>50%</td><td>—</td><td>20%</td></tr></tbody></table>
+<p>147 of 248 (59%) sat in the deep zone below 0.55. That group bounces short term (+2.26%) but <strong>returns -16.18% over 60 days with a 95% stop rate</strong> — the bounce exists, you just can’t hold it.</p>
+<p>The middle band 0.55–0.75 has a <strong>+20d win rate of only 27–35%</strong>, the worst in the sample: neither deep-bounce elasticity nor a healthy pullback, just mid-decline. <strong>And it was being accepted as a normal buy signal.</strong></p>
+<p>The ranking’s “credibility discount” cut names with >100% upside to 0.3×, intended to prevent a “most-fallen leaderboard” — but it couldn’t offset 59% of the pool being deep-drawdown.</p>
+<h2 id="5-an-unexpected-finding-the-above-ma20-condition-was-backwards">5. An unexpected finding: the “above MA20” condition was backwards</h2>
+<p>The rule “inside the first-tranche zone <strong>and</strong> above MA20” was a hard requirement. Backtest:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Condition</th><th>Samples</th><th>+20d mean</th><th>+20d win rate</th><th>Stop rate</th></tr></thead><tbody><tr><td>Above MA20</td><td>111</td><td><strong>-5.23%</strong></td><td>32%</td><td>72%</td></tr><tr><td>Below MA20</td><td>137</td><td><strong>+3.30%</strong></td><td>45%</td><td>90%</td></tr></tbody></table>
+<p>The above-MA20 group did <em>worse</em> over 20 days. I added the filter to exclude “downtrends that haven’t stopped,” but in this window it excluded <strong>the names with the most oversold-bounce elasticity</strong>.</p>
+<p><strong>To be clear: this does not mean “don’t use MA20.”</strong> The samples are 111 vs 137 and concentrated in a single downtrend in H2 2026 — the filter helps in trending markets and hurts in oversold-bounce markets. The real lesson: <strong>I never validated the condition, then wrote it in as a hard rule.</strong></p>
+<h2 id="6-three-fixes-now-live">6. Three fixes now live</h2>
+<p>Fixes were necessary, but let me say it plainly up front: <strong>these reduce damage, they don’t create returns</strong> — the buy pool itself lost money over the backtest window.</p>
+<p><strong>① Volatility-adaptive stops</strong> (replacing fixed -7%)</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Annualised vol</th><th>Stop width</th></tr></thead><tbody><tr><td>&#x3C;25%</td><td>-6%</td></tr><tr><td>25–35%</td><td>-8%</td></tr><tr><td>35–50%</td><td>-11%</td></tr><tr><td>50–70%</td><td>-14%</td></tr><tr><td>>70%</td><td>-18%</td></tr></tbody></table>
+<p>Uses only the 20-day realised volatility known on signal day — no look-ahead. In the backtest this cut the stop-hit rate from 78% to 56%, lifted the win rate from 20% to 38%, and improved profit factor from 0.54 to 0.74. <strong>The mean is still -2.01%</strong> — fewer stops, but the remaining losses are larger.</p>
+<p><strong>② A 20-day cooldown on the list</strong> (no more repeat offenders)</p>
+<p>A name enters the list at most once per 20 calendar days, with state persisted in <code>_top_pick_cooldown.json</code>. This directly addresses the sample inflation.</p>
+<p><strong>③ Excluding the [0.55, 0.75) dead zone</strong></p>
+<p>That band had a +20d win rate of just 27–35% — neither deep-bounce elasticity nor a healthy pullback. Excluded from the list.</p>
+<p>Additionally, the email table heading changed from “The 3 Best Buys” to “<strong>3 Currently Actionable (risk checklist — not a recommendation)</strong>, and carries the full backtest warning block. The R:R column no longer shows a uniform 4.3*; it’s recomputed against the adaptive stop.</p>
+<h2 id="7-the-honest-status-no-alpha-and-what-im-waiting-for">7. The honest status: no alpha, and what I’m waiting for</h2>
+<p>Stating it plainly:</p>
+<ol>
+<li><strong>The 0.85 threshold is a position radar, not a return engine.</strong> It answers “which names are far below their highs,” not “will buying them make money.” That framing went into part 1 as pitfall ⑤; now there’s quantified evidence.</li>
+<li><strong>The list changed character</strong> — from “best buys” to “what’s currently in the buy zone and where the stop goes.” Still useful, but for a different purpose: position sizing and risk control, not stock selection.</li>
+<li><strong>The buy pool as a whole lost money.</strong> That’s not a ranking problem, it’s a buy-definition problem. Either change the signal source, or accept this thing is a risk tool.</li>
+</ol>
+<p>What I did <em>not</em> do: tune the backtest parameters until the numbers looked good. In the sensitivity tests, narrowing the target to +10–20% improved the mean slightly (-1.67%), but that’s fitting the parameters toward “easier to take profit” — <strong>parameters optimised on history will most likely fail forward.</strong> So I kept +30% and only touched the stop width, which has a clear mechanism behind it.</p>
+<p>If this system is ever going to have alpha, the direction isn’t parameter tuning. It’s <strong>finding a signal that doesn’t depend on “how far below the high are we.”</strong> That’s what I’m testing in 2027.</p>
+<hr>
+<p><strong>Methodology appendix</strong>: backtest scripts live in <code>/Users/hangkai/WorkBuddy/Claw/_bt/</code> — <code>parse_signals.py</code> (extracts signals from 222 daily archives), <code>analyze.py</code> (returns and stop distribution), <code>benchmark.py</code> (benchmark comparison), <code>mechanism.py</code> (grouped tests for the four root causes), <code>selection_test.py</code> (list vs. random), <code>discipline.py</code> (discipline simulation and sensitivity). All on Tencent ifzq forward-adjusted daily candles; re-runnable.</p>
+<blockquote>
+<p>Disclaimer: this is a backtest audit of my own quantitative signal system. It records how these rules actually performed in H2 2026 and is not investment advice. Historical backtests do not predict future returns.</p>
+</blockquote> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：Field Notes on Costly Mistakes（共 2 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/en/blog/p1-pitfalls">Field Notes (1): The Mistakes That Became My Rules</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/en/blog/p2-backtest-audit">Field Notes (2): I Backtested My Own Stock-Picking List. It Lost to Random Picks.</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 Market Notes · Hosted on GitHub Pages</footer> </body></html>

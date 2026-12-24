@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="zh" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>量化买卖点手记（一）：把纪律写成可执行的公式 · 股市笔记</title><meta name="description" content="从 52 周高阈值、P1/P2/P3 仓位分层、网格到定投矩阵——一套可落地的量化买卖点体系，并附 2026-09-08 实盘信号实例。"><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/" class="brand">股市笔记</a> <nav> <a href="/stock-blog/">量化买卖点手记</a> <span class="lang-switch"> <span class="cur">中文</span><span class="sep">/</span><a href="/stock-blog/en/blog/q1-buy-sell-system">English</a> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：量化买卖点手记</span> <h1>量化买卖点手记（一）：把纪律写成可执行的公式</h1> <time datetime="2026-09-08">2026年9月8日</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>本节为《量化买卖点手记》第 1 节（免费）。把”什么时候买、买多少、什么时候卖”全部提前写成规则，让纪律代替情绪。</p>
+</blockquote>
+<blockquote>
+<p>📌 <strong>2026-12-01 修订</strong>：原第 5 节把「不追阳线」写成绝对禁令，该禁令已于 <strong>2026-11-11 废止</strong>，改为带四条件的右侧交易；本文相关表述已同步更新。为什么改、以及其余 7 个坑，见《实盘踩坑手记（一）》。</p>
+</blockquote>
+<p>炒股亏钱的头号原因不是看错方向，而是<strong>没有纪律</strong>：涨了追、跌了割、仓位一把梭。本篇把我自己实盘在用的一套买卖点体系拆开讲——它已经固化成脚本（<code>fetch_stock_signals.py</code>），每天 09:30 / 15:00 自动跑全池信号。下面先讲规则，再给当日实例。</p>
+<h2 id="0-体系总览">0. 体系总览</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模块</th><th>作用</th><th>一句话</th></tr></thead><tbody><tr><td>阈值公式</td><td>定义买点/卖点</td><td>52 周高 ×0.85 / ×0.97</td></tr><tr><td>仓位分层</td><td>定义买多少</td><td>P1 8% / P2 5% / P3 3%</td></tr><tr><td>网格</td><td>震荡市自动高抛低吸</td><td>±10% 分 8 档</td></tr><tr><td>定投矩阵</td><td>长钱自动播种</td><td>宽基 ETF 双周定投</td></tr><tr><td>风控铁律</td><td>保命</td><td>分批限价、失真不建仓、破位止损</td></tr></tbody></table>
+<h2 id="1-核心阈值公式">1. 核心阈值公式</h2>
+<p>这是整套体系的锚。对每一只标的：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>买点 = 近 1 月最高价（52 周高口径）× 0.85</span></span>
+<span class="line"><span>卖点 = 近 1 月最高价（52 周高口径）× 0.97</span></span></code></pre>
+<ul>
+<li><strong>为什么是 0.85 / 0.97？</strong> 0.85 意味着要从近期高位回撤 15% 才算”便宜区”，过滤掉绝大多数追高冲动；0.97 离高位仅 3%，用来在强势股加速冲顶时锁定利润、分批止盈。</li>
+<li><strong>纪律含义</strong>：现价 > 买点 → 持有或等待；现价 ≤ 买点 → 进入可建仓区，但仍要分批；现价 ≥ 卖点 → 触发止盈提示。</li>
+<li><strong>关键前提</strong>：默认只在<strong>回落时</strong>买。但带量突破允许右侧进场，须同时满足第 5 节的四个条件——<strong>不追当日最高、不打涨停板</strong>。0.85 是位置感 / 情绪过滤器，不是有超额收益的回测结论（见《实盘踩坑手记（一）》第 5 节）。</li>
+</ul>
+<h2 id="2-仓位分层-p1--p2--p3">2. 仓位分层 P1 / P2 / P3</h2>
+<p>总仓约 ¥517,000，按”求稳、降浓度、单只小仓”原则分层。每只标的先定档，再算金额：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层级</th><th>占比</th><th>金额（总仓 ¥517k）</th><th>适用标的</th></tr></thead><tbody><tr><td>P1</td><td>8%</td><td>≈ ¥41,360</td><td>核心压舱石（腾讯、银行 ETF、小米网格）</td></tr><tr><td>P2</td><td>5%</td><td>≈ ¥25,850</td><td>中等确定性（网易、科创 50）</td></tr><tr><td>P3</td><td>3%</td><td>≈ ¥15,510</td><td>小仓卫星（困境反转、题材）</td></tr></tbody></table>
+<ul>
+<li>单只上限 8%（≈¥41,360），避免单一标的绑架账户。</li>
+<li>风险收益比（R:R）= 到高涨幅 ÷ 到低跌幅，<strong>R:R &#x3C; 2 只配小仓，R:R > 5 配核心</strong>。</li>
+<li>港股 1 手股数不同（腾讯/网易/美团 100、小米 200），算手数时按每手金额折算。</li>
+</ul>
+<h2 id="3-网格执行震荡市自动收割">3. 网格执行（震荡市自动收割）</h2>
+<p>对波动大的持仓做网格，区间 ±10%、分 8 档，每格固定金额：</p>
+<ul>
+<li><strong>沪深300ETF（510300）+ 黄金ETF（518850）</strong>：±10% 8 档，每格 ≈ ¥3,750。</li>
+<li><strong>513310 中韩半导体ETF</strong>（持仓成本 5.725）：阶梯挂单 <strong>4.963 / 5.20 / 5.725 各 700 股</strong>；破 4.186 清仓线止损；<strong>溢价率 > 10% 减仓、> 5% 警戒</strong>——这是 ETF 特有风险（见第 6 节实例）。</li>
+</ul>
+<h2 id="4-定投矩阵长钱自动播种">4. 定投矩阵（长钱自动播种）</h2>
+<p>月预算 ¥30,000、双周 ¥15,000，周一 09:25 自动执行。宽基为主、低费率、严控溢价：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>标的</th><th>代码</th><th>占比</th><th>备注</th></tr></thead><tbody><tr><td>沪深300</td><td>510300</td><td>周 300 股</td><td>压舱石底仓</td></tr><tr><td>科创50</td><td>588080</td><td>20%</td><td>科技弹性</td></tr><tr><td>A500</td><td>563360</td><td>30%</td><td>核心宽基</td></tr><tr><td>标普500</td><td>159655</td><td>20%</td><td><strong>溢价 > 3% 跳过</strong></td></tr><tr><td>纳指100</td><td>159501</td><td>20%</td><td><strong>溢价 > 1.5% 跳过</strong>（费率更低，替换原 513100）</td></tr><tr><td>黄金</td><td>518850</td><td>10%</td><td>周一 09:25 自动买</td></tr></tbody></table>
+<p>ETF 持仓 -20% <strong>不止损</strong>——定投是长钱，下跌只意味着同样的钱买更多份额。注意这条只适用于定投长钱仓；个股 / 趋势仓仍执行硬止损，两类资金不共用一张清单（见《实盘踩坑手记（一）》第 8 节）。</p>
+<h2 id="5-风控铁律2026-12-01-修订版">5. 风控铁律（2026-12-01 修订版）</h2>
+<ol>
+<li><strong>默认左侧、允许带条件右侧</strong>：以回落到买点分批挂限价单为主；满足以下<strong>四条全部</strong>才做右侧突破，不追当日最高、不打涨停板：
+<ul>
+<li><strong>带量破位</strong>：量能 > 近 5 日均量 1.2 倍，且突破前高 / 中枢上沿 / 平台；</li>
+<li><strong>回抽进场</strong>：突破确认后等第一次<strong>缩量回踩</strong>再买；</li>
+<li><strong>破位止损</strong>：止损挂突破平台下沿，跌破无条件走；</li>
+<li><strong>首仓减半</strong>：首仓 ≤ 总仓 1.5%、1 手量级，验证走强再加。</li>
+<li>右侧的命门是<strong>止损执行力</strong>，不是入场勇气。</li>
+</ul>
+</li>
+<li><strong>R:R > 2 才下注</strong>，且必须带止损/分层。</li>
+<li><strong>分批建仓</strong>：首仓 1/3，确认不破位再加。</li>
+<li><strong>限价单成交</strong>：港股限价单当日有效，16:00 失效，每交易日手动重挂。</li>
+<li><strong>52 周高失真警示</strong>：新股上市初期、或泡沫顶（如 MINIMAX-W 2026-03 顶、宇树科技发行首日 +629%）会把”52 周高”撑到失真，算出的买点是<strong>假信号</strong>，一律不建仓、等东财历史 K 线复核。</li>
+<li><strong>ETF 溢价红线</strong>：QDII/跨境 ETF 溢价 > 5% 警戒、> 10% 减仓，绝不溢价追高。</li>
+</ol>
+<h2 id="6-当日实例2026-09-08-收盘">6. 当日实例（2026-09-08 收盘）</h2>
+<p>收盘脚本实跑：🟢买点 55 只 ｜ 🔴卖点 3 只 ｜ 🟡持有 78 只（全池 136）。</p>
+<ul>
+<li><strong>到买点</strong>：网易-S 188.90（分析师目标均值 244，回调布局区）、腾讯 436.20（连续 16 日回购 36 亿港元+Q2 预付 500 亿锁内存，超卖低估）。两者均按 P2/P1 分层、<strong>等回落分批</strong>。</li>
+<li><strong>卖点（涨停题材）</strong>：敦煌种业、苏垦农发 10cm 涨停（敦煌 3 连板创 11 年新高），金健米业 +9.31%（近月飙 1.6 倍）。驱动为超强厄尔尼诺 + 全球粮价三年新高。纪律执行：<strong>敦煌/苏垦卖 50%、金健卖 5%</strong>。</li>
+<li><strong>513310 专项</strong>：现价约 5.00（盘中 +3.26%）但<strong>溢折率高达 9.95%</strong>（IOPV 4.53），华泰柏瑞连发三道溢价风险提示。底层 SK 海力士 +4%（库存不足 10 天、KB 称”历史性短缺”）基本面强，但<strong>操作倾向：持有不动、坚决不追高不加仓</strong>，等溢价收敛至 3% 以内再加。</li>
+</ul>
+<h2 id="7-把规则变成自动化">7. 把规则变成自动化</h2>
+<p><code>fetch_stock_signals.py</code> 把上面所有阈值、分层、网格、定投写死为代码：</p>
+<ul>
+<li>输入池：<code>STOCKS</code>（136 只）、<code>HOLDINGS</code>（成本/股数）、<code>DCA_POOL</code>（ETF 定投）。</li>
+<li>输出：买点/卖点信号表 + TOP3 性价比 + 低估扫描 + 网格方案 + 定投计划。</li>
+<li>每日 09:30 扫描、15:00 收盘复核，并通过 WebSearch 对出现的买/卖点标的做<strong>实时重大消息核实</strong>（如小米账期新规、种业厄尔尼诺），再把一句要点插入报告。</li>
+</ul>
+<p><strong>结论</strong>：买卖点体系的价值不在”算得准”，而在”算完就不纠结”。公式定了，剩下的只是执行——这也是它能被脚本化的原因。但规则本身要定期复核：本篇的「不追阳线」绝对条款就已在 2026-11-11 被废止改写，见《实盘踩坑手记（一）》。</p>
+<p><em>免责声明：本文为个人实盘方法论记录，不构成投资建议。市场有风险，决策需独立。</em></p> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section>  <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer> </body></html>

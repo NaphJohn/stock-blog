@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="en" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>Field Notes (1): The Mistakes That Became My Rules · Market Notes</title><meta name="description" content="From distorted 52-week highs and cross-border ETF premiums to bond-fund ranking traps and an over-absolute no-chasing rule — eight real mistakes and the rules that replaced them."><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/en/" class="brand">Market Notes</a> <nav> <a href="/stock-blog/en/">Field Notes on Costly Mistakes</a> <span class="lang-switch"> <a href="/stock-blog/blog/p1-pitfalls">中文</a><span class="sep">/</span><span class="cur">English</span> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：Field Notes on Costly Mistakes</span> <h1>Field Notes (1): The Mistakes That Became My Rules</h1> <time datetime="2026-12-01">December 1, 2026</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>Part 1 of the <em>Field Notes on Costly Mistakes</em> series (free). This site is full of rules about what to do. Almost every one of them was paid for with a mistake. This series runs it backwards: the pitfall first, then the rule it produced.</p>
+</blockquote>
+<p><strong>Bottom line</strong>: the mistakes I made were rarely about calling direction wrong. They came from three habits — <strong>treating a tool as truth, turning experience into an absolute, and managing different kinds of money with one rulebook</strong>. All eight cases below come from my own trading log between August and November 2026, each with the rule now in force.</p>
+<h2 id="0-the-whole-map-in-one-table">0. The whole map in one table</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>#</th><th>Pitfall</th><th>What was wrong</th><th>Rule now</th></tr></thead><tbody><tr><td>①</td><td>52-week high distorted by an IPO bubble</td><td>A broken anchor made catching a falling knife look cheap</td><td>Drop all signals for listings under 3–6 months; verify against historical K-lines</td></tr><tr><td>②</td><td>Cross-border ETF premium</td><td>Watching the underlying while ignoring pure premium decay</td><td>>5% caution, >10% trim; DCA only if premium ≤1.5%</td></tr><tr><td>③</td><td>Bond-fund return leaderboard</td><td>Buying 1-year return without max drawdown or recovery time</td><td>Core safe money anchored to 012240; always read MDD + recovery + current position</td></tr><tr><td>④</td><td>“Never chase a green candle” as an absolute</td><td>A risk habit became a ban and caused systematic missed trends</td><td>Repealed 2026-11-11; replaced by four-condition right-side entries</td></tr><tr><td>⑤</td><td>Inventing an academic basis for 0.85</td><td>An emotion filter was promoted to an alpha source</td><td>0.85 is a position-sense tool, not a return source</td></tr><tr><td>⑥</td><td>Discount is not cheap</td><td>Cross-market comparison ignored tax, lot size and concentration</td><td>Restore after-tax yield, lot cost and weight first</td></tr><tr><td>⑦</td><td>Double-high convertible bonds</td><td>Negative YTM was mistaken for bond-floor protection</td><td>Skip outright when double-low >170 and conversion premium >30%</td></tr><tr><td>⑧</td><td>One stop-loss list for everything</td><td>Hard stops for stocks and no stops for DCA ETFs shared one rulebook</td><td>Split by capital type: hard stop for trend book, logic stop for DCA book</td></tr></tbody></table>
+<h2 id="1-pitfall--a-52-week-high-propped-up-by-an-ipo-bubble-makes-cheap-fake">1. Pitfall ①: a 52-week high propped up by an IPO bubble makes “cheap” fake</h2>
+<p><strong>What happened</strong>: UB-Tech (688836) listed on Aug 19 at ¥150.80 and opened at ¥1,100 on day one (+629%). By Sep 1 it closed at ¥571.10 — a 49.5% drawdown in nine sessions. My “52-week high × 0.85” buy point was anchored to that ¥1,100 bubble top, so the system happily reported “down 48%, now in the cheap zone.” The same thing happened with 688826: a ¥979.00 “buy point” was just a waypoint in the post-IPO unwind.</p>
+<p><strong>Cost</strong>: following that signal means catching a falling knife halfway down — while feeling disciplined about it.</p>
+<p><strong>Rule now</strong>: exclude and flag as distorted any new listing within 3–6 months, and any ticker with a bubble-top signature. Re-admit only after historical K-lines from Eastmoney confirm a genuine high. The 52-week high has to be a <strong>real high</strong>, not simply the highest price ever printed.</p>
+<h2 id="2-pitfall--a-cross-border-etf-premium-is-pure-decay-unrelated-to-the-underlying">2. Pitfall ②: a cross-border ETF premium is pure decay, unrelated to the underlying</h2>
+<p><strong>What happened</strong>: the 513310 Korea-China Semiconductor ETF premium traced 15–17% → 13.74% → 11.12% → 12.81% → 9.7% → 9.95%. Huatai issued 317 premium-risk notices in the year, a temporary halt on Sep 9, and a suspension until 10:30 on Sep 1. The underlying was genuinely strong — SK Hynix with under 10 days of inventory and DRAM revenue up 385% year on year — yet my ¥5.725 cost sat at a −17% loss. The 159501 Nasdaq ETF premium bounced between 11.85% and 15.82%, repeatedly returning <code>VERDICT=WAIT</code> and skipping DCA instalments; 159509 once printed +36.57%.</p>
+<p><strong>Cost</strong>: the underlying never fell and the position still lost double digits — when the premium converges, the extra money paid simply disappears. The deeper error was <strong>holding a cross-border ETF like a long-term stock</strong> and using a bullish semiconductor view to justify not cutting.</p>
+<p><strong>Rule now</strong>:</p>
+<ul>
+<li>QDII / cross-border ETF premium <strong>>5% caution, >10% trim</strong>; never chase a premium;</li>
+<li>Hard DCA gates: Nasdaq 159501 at <strong>≤1.5%</strong>, S&#x26;P 159655 at <strong>≤3%</strong> — above that, skip the instalment entirely rather than buying less;</li>
+<li>Nasdaq exposure switched from 513100 to <strong>159501</strong> (lower fee), but a new ticker does not fix premium risk, so the gate stays;</li>
+<li>Off-exchange feeder funds (A019454 / C019455) as the fallback channel when premium control breaks.</li>
+</ul>
+<h2 id="3-pitfall--the-top-of-the-return-leaderboard-is-rarely-the-right-home-for-safe-money">3. Pitfall ③: the top of the return leaderboard is rarely the right home for safe money</h2>
+<p><strong>What happened</strong>: while screening bond funds, 004102 showed +10.33% over one year, ranked 6 of 2,300 (top 0.26%), and looked like a solid fixed-income anchor. Zoom out: annualised volatility 3.81%, 1-year max drawdown −2.77%, and an <strong>all-time max drawdown of −5.89% that took 2.7 years to recover</strong> (2020-03-20 to 2022-12-13). It was also already up +10.2% on the year — a classic chase-high position. Another case: 003377 (7–10Y CDB bond index C) led the pool with +4.65% / +16.58% over 1 / 3 years, but carried a 3-year MDD of −4.2% and historical drawdowns in the −6% to −9% range.</p>
+<p><strong>Cost</strong>: top-ranked returns are usually bought with <strong>duration or directional exposure</strong>. Safe money ends up holding volatility it cannot tolerate and a recovery window it cannot wait out.</p>
+<p><strong>Rule now</strong>: read three things together — <strong>max drawdown + recovery time + current position</strong>. Core safe money is anchored to <strong>012240</strong> (volatility 0.43%, all-time MDD −2.58%, 30-day lock, 12-year five-star manager), never to whatever rose most this year. Long-duration rate bonds are a directional satellite, not a cash substitute.</p>
+<h2 id="4-pitfall--making-never-chase-a-green-candle-absolute-is-dogma-not-discipline">4. Pitfall ④: making “never chase a green candle” absolute is dogma, not discipline</h2>
+<p><strong>What happened</strong>: the original draft of <em>Quant Buy/Sell Notes (1)</em> listed “no chasing” as risk rule number one: place limit orders only near the buy point on pullbacks, never market-buy intraday. That works beautifully in a range — and in a <strong>high-volume breakout</strong> it means missing the entire trend.</p>
+<p><strong>Cost</strong>: dogma is sneakier than chasing. It produces no loss, so no review ever catches it; it just quietly removes whole trends from the opportunity set. A protection becomes a constraint.</p>
+<p><strong>Rule now</strong>: the absolute ban was repealed on <strong>2026-11-11</strong>, and right-side entries are allowed when <strong>all four conditions hold</strong>:</p>
+<ol>
+<li><strong>Volume-backed breakout</strong>: volume above 1.2× the 5-day average, clearing a prior high / range ceiling / platform;</li>
+<li><strong>Enter on the retest</strong>: after confirmation, wait for the first <strong>low-volume pullback</strong> — do not buy the day’s high and do not chase a limit-up;</li>
+<li><strong>Breakdown stop</strong>: place the stop at the bottom of the breakout platform; exit unconditionally if it breaks;</li>
+<li><strong>Half-size starter</strong>: right-side entries cost more, so the first tranche is ≤1.5% of the book, roughly one lot; add only after strength is confirmed.</li>
+</ol>
+<p><strong>The point</strong>: right-side trading lives or dies on <strong>stop-loss execution</strong>, not on the courage to enter. The corresponding clauses in <em>Quant Buy/Sell Notes (1)</em> have been revised in both languages alongside this post.</p>
+<h2 id="5-pitfall--inventing-an-academic-basis-for-085">5. Pitfall ⑤: inventing an academic basis for 0.85</h2>
+<p><strong>What happened</strong>: a literature check on Oct 13 came back against intuition — nothing supports 0.85 as a threshold. George &#x26; Hwang (2004, <em>Journal of Finance</em>) found the opposite 52-week-high momentum effect: <strong>the closer to the 52-week high, the higher the subsequent return</strong>. AQR’s <em>Hold the Dip</em> found only 8% of 196 variants significant; Goldman 2024 found merely a marginal short-term edge buying >20% drawdowns; Samuel Lee showed that over 1926–2016, every −10% to −50% wait-for-dip strategy underperformed buy-and-hold.</p>
+<p><strong>Cost</strong>: give a discipline tool a fake alpha story and it gets over-trusted in the wrong regime — possibly even levered. The mirror error is deleting a genuinely useful emotion filter because a backtest says it underperforms.</p>
+<p><strong>Rule now</strong>: 0.85 is a <strong>position-sense / FOMO filter</strong>, nothing more. Its job is to keep me out of green candles; it is not a return source and is never written up as a backtest result. Keep tools as tools.</p>
+<h2 id="6-pitfall--a-discount-is-not-cheap--restore-tax-and-lot-size-first">6. Pitfall ⑥: a discount is not cheap — restore tax and lot size first</h2>
+<p><strong>What happened</strong>: SMIC showed an A/H premium of −52.61% (a large H-share discount), PB 0.58 (H) versus 0.74 (A), PE 71.4x versus roughly 150x — my first reaction was “the H share is half price.” But Stock Connect <strong>withholds 20% dividend tax</strong>, turning a 4.94% gross yield into 3.95% net. And one H-share lot = HK$34,050 ≈ ¥29,200, or 49% of a ¥60,000 budget: buying a single lot is <em>adding</em> concentration, the exact opposite of the “stay safe, cut concentration” mandate.</p>
+<p><strong>Cost</strong>: what looks saved on valuation is paid back in tax, lot-size granularity and position weight. Worse, a discount gets misread as a margin of safety.</p>
+<p><strong>Rule now</strong>: three restorations before any cross-market comparison — <strong>after-tax yield, lot cost as a share of budget, liquidity/access</strong> — and only then valuation. A discount says two markets price differently; it does not say which side to buy.</p>
+<h2 id="7-pitfall--the-bond-floor-of-a-double-high-convertible-is-not-a-floor">7. Pitfall ⑦: the “bond floor” of a double-high convertible is not a floor</h2>
+<p><strong>What happened</strong>: one convertible had a conversion price of 13.98 → conversion value ≈111.5, <strong>conversion premium ≈64.7%</strong>, pure-bond value 94.7, <strong>bond-floor premium ≈94%</strong>, <strong>YTM ≈ −6.8%</strong>, double-low ≈248. All four dimensions pointed the same way: severely overvalued, pure speculation.</p>
+<p><strong>Cost</strong>: a negative YTM means holding still bleeds time value even if the underlying does nothing. A 94% premium over the bond floor is not protection at all.</p>
+<p><strong>Rule now</strong>: <strong>double-low >170 and conversion premium >30% → skip outright, do not add to the pool</strong>. A legitimate entry requires price back at 130–150 with premium compressed under 30% (double-low &#x3C;170). For pure upside, buying the underlying stock is cleaner than paying the premium.</p>
+<h2 id="8-pitfall--one-stop-loss-list-for-stocks-and-for-dca-etfs">8. Pitfall ⑧: one stop-loss list for stocks and for DCA ETFs</h2>
+<p><strong>What happened</strong>: the early risk checklist carried both “clear everything unconditionally below the hard stop” and “do not stop out DCA ETFs at −20%.” Sanan Optoelectronics (600703) triggered an unconditional exit at ¥9.76 after breaking the ¥10.50 hard stop, while 513310 sat at −17% and DCA ETFs kept buying into a 20% decline. On paper, the rules contradicted each other.</p>
+<p><strong>Cost</strong>: when rules conflict, people reliably pick whichever is more comfortable in the moment — usually “wait a little longer.”</p>
+<p><strong>Rule now</strong>: split by <strong>capital type</strong> instead of sharing one list:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Book</th><th>Stop method</th><th>Rationale</th></tr></thead><tbody><tr><td>Trend / single-stock</td><td><strong>Unconditional hard stop</strong> on a broken level</td><td>The thesis was wrong; price is the evidence</td></tr><tr><td>ETF DCA long money</td><td><strong>No price stop</strong>, only a logic stop</td><td>A fall means more units per yuan</td></tr><tr><td>Logic-stop triggers</td><td>Thesis broken, premium out of control, cash needed</td><td>Independent of price</td></tr></tbody></table>
+<h2 id="9-three-meta-lessons">9. Three meta-lessons</h2>
+<ol>
+<li><strong>Rules are not written once; they are rewritten after each mistake.</strong> Every rule needs an applicable scope and a failure condition, or it decays from experience into dogma (see pitfall ④).</li>
+<li><strong>Old posts expire too.</strong> This release simultaneously revises the repealed absolute clause in <em>Quant Buy/Sell Notes (1)</em> in both languages — a rule worth writing down is worth maintaining.</li>
+<li><strong>A rule is only real once it is scripted.</strong> Thresholds, tiers, premium gates and the four right-side conditions are all hard-coded into <code>fetch_stock_signals.py</code> and enforced at 09:30 / 15:00 daily. But before scripting anything, ask one question: <strong>which kind of money does this rule govern?</strong></li>
+</ol>
+<h2 id="10-how-this-fits-the-rest-of-the-site">10. How this fits the rest of the site</h2>
+<ul>
+<li>For the full rulebook and a live signal example, see <em>Quant Buy/Sell Notes (1)</em>;</li>
+<li>For valuation, sizing and stop-loss fundamentals, see <em>Stock Knowledge 101</em> (K01–K10);</li>
+<li>For per-cycle buy/sell discipline across four fund types, see <em>Fund Strategy · Four-Step DCA</em>.</li>
+</ul>
+<p>Next in this series: a trade-by-trade review of right-side breakouts and stop execution, testing the four conditions of pitfall ④ against real fills.</p>
+<p><em>Disclaimer: this is a personal log of trading mistakes and methodology, not investment advice. Ticker codes, prices and valuation figures are historical records used only to illustrate the reasoning at the time. Markets carry risk; decide independently.</em></p> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：Field Notes on Costly Mistakes（共 2 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/en/blog/p1-pitfalls">Field Notes (1): The Mistakes That Became My Rules</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/en/blog/p2-backtest-audit">Field Notes (2): I Backtested My Own Stock-Picking List. It Lost to Random Picks.</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 Market Notes · Hosted on GitHub Pages</footer> </body></html>
