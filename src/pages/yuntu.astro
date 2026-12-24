@@ -1,0 +1,367 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import data from '../data/yuntu.json';
+
+const base = import.meta.env.BASE_URL;
+const d: any = data;
+const sectors = [...(d.sectors || [])].sort((a, b) => (b.avg ?? -99) - (a.avg ?? -99));
+const live = sectors.filter((s) => s.avg !== null && s.avg !== undefined);
+const breadth = d.breadth || {};
+const tot = (breadth.advance || 0) + (breadth.flat || 0) + (breadth.decline || 0);
+const upPct = tot ? (breadth.advance / tot) * 100 : 0;
+const delta = breadth.turnover_delta;
+const deltaTxt = delta == null ? '—' : `${delta >= 0 ? '+' : ''}${(delta / 1e8).toFixed(0)} 亿（${((delta / (breadth.turnover_prev || 1)) * 100).toFixed(1)}%）`;
+
+// 板块分组（用于筛选）
+const groupOf = (name: string) => {
+  if (name.startsWith('具身') || name.includes('物流具身') || name.includes('机器人')) return '具身智能';
+  if (name.startsWith('半导体') || name.includes('PCB') || name.includes('MLCC') || name.includes('光通信') || name.includes('AI应用')) return '半导体·算力';
+  if (name.includes('银行') || name.includes('保险') || name.includes('高股息') || name.includes('地产') || name.includes('公用')) return '金融·红利';
+  if (name.includes('互联网') || name.includes('消费') || name.includes('内容') || name.includes('传媒') || name.includes('医药')) return '消费·互联网';
+  if (name.includes('黄金') || name.includes('能源') || name.includes('海运')) return '资源·周期';
+  if (name.includes('ETF') || name.includes('智驾')) return 'ETF·智驾';
+  return '其他';
+};
+const groups = ['全部', '具身智能', '半导体·算力', '金融·红利', '消费·互联网', '资源·周期', 'ETF·智驾'];
+const holdCodes = new Set((d.holdings || []).map((h: any) => h.code));
+const held = (s: any) => (s.members || []).some((m: any) => holdCodes.has(m.code));
+const countByGroup: Record<string, number> = {};
+for (const g of groups) countByGroup[g] = g === '全部' ? live.length : live.filter((s) => groupOf(s.sector) === g).length;
+
+const fmt = (v: number | null | undefined, digits = 2) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(digits)}%`);
+const cls = (v: number | null | undefined) => (v == null ? 'flat' : v > 0 ? 'up' : v < 0 ? 'down' : 'flat');
+const shortCode = (c: string) => c.replace(/^(sh|sz|hk)/, '');
+
+const holdings = d.holdings || [];
+---
+
+<!doctype html>
+<html lang="zh" style={`--bg-url:url('${base}24solar-bg.png')`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>大盘云图 · 我的监控池热力 · 股市笔记</title>
+    <meta name="description" content="把大盘云图（dapanyuntu）的行业热力，收窄到我监控的 31 个板块、86 只标的：板块池均涨跌、对应行业基准、相对强弱、领涨领跌与持仓当日表现。" />
+  </head>
+  <body>
+    <SiteHeader lang="zh" altLang="English" altHref="/en/yuntu" />
+    <main class="yt">
+      <p class="kicker">✦ 板块温度 · 只看我关心的</p>
+      <h1>🗺️ 大盘云图 · 我的监控池</h1>
+      <p class="sub">
+        把全市场 5500 多只股票的热力图，收窄成<b>我监控的 {d.pool_total} 只 / {sectors.length} 个板块</b>：
+        每块给出<b>池均涨跌</b>（板块内成员等权）、<b>对应行业</b>（云图行业全部成员按规模加权）、<b>相对强弱</b>（池均 − 行业）与领涨 / 领跌。
+        数据源 <a href="https://beta.dapanyuntu.com/" target="_blank" rel="noopener">beta.dapanyuntu.com</a> 公开接口。
+      </p>
+
+      <p class="stamp">
+        <span>🕒 数据时间：A股 <b>{d.data_time?.a_share}</b></span>
+        <span>ETF <b>{d.data_time?.etf}</b></span>
+        <span>港股 <b>{d.data_time?.hk}</b></span>
+        <span>指数 <b>{d.data_time?.index}</b></span>
+        <span class="muted">页面快照生成于 {d.generated_at}（每日收盘后刷新）</span>
+      </p>
+
+      <!-- 市场宽度 -->
+      <section class="breadth">
+        <div class="bw-head">
+          <h2>📊 全市场宽度</h2>
+          <span class="muted">A 股 {tot} 只</span>
+        </div>
+        <div class="bw-bar" aria-hidden="true">
+          <span class="bw-up" style={`width:${upPct.toFixed(1)}%`}></span>
+          <span class="bw-flat" style={`width:${tot ? ((breadth.flat / tot) * 100).toFixed(1) : 0}%`}></span>
+          <span class="bw-down" style={`width:${tot ? ((breadth.decline / tot) * 100).toFixed(1) : 0}%`}></span>
+        </div>
+        <div class="bw-nums">
+          <span class="up">上涨 <b>{breadth.advance}</b>（{upPct.toFixed(1)}%）</span>
+          <span class="flat">平 <b>{breadth.flat}</b></span>
+          <span class="down">下跌 <b>{breadth.decline}</b></span>
+          <span>成交额 <b>{(breadth.turnover / 1e8).toFixed(0)} 亿</b></span>
+          <span class={delta >= 0 ? 'up' : 'down'}>较前日 <b>{deltaTxt}</b></span>
+        </div>
+      </section>
+
+      <!-- 宽基指数 -->
+      <section class="indices">
+        {(d.indices || []).map((i: any) => (
+          <div class="idx">
+            <span class="idx-name">{i.label}</span>
+            <span class={`idx-chg ${cls(i.chg)}`}>{fmt(i.chg)}</span>
+          </div>
+        ))}
+      </section>
+
+      <!-- 筛选 -->
+      <div class="filters" id="filters">
+        {groups.map((g) => (
+          <button type="button" class={`fbtn${g === '全部' ? ' on' : ''}`} data-g={g}>
+            {g}<span class="fnum">{countByGroup[g]}</span>
+          </button>
+        ))}
+        <button type="button" class="fbtn hold" data-g="__hold">仅持仓板块<span class="fnum">{live.filter(held).length}</span></button>
+        <input id="q" type="search" placeholder="搜标的 / 板块，如 小米、绿的" autocomplete="off" />
+      </div>
+      <p class="hint" id="hint">红涨绿跌 · 点击板块卡片展开成员明细</p>
+
+      <!-- 板块热力 -->
+      <section class="grid" id="grid">
+        {live.map((s) => (
+          <article
+            class="card"
+            data-sector={s.sector}
+            data-group={groupOf(s.sector)}
+            data-held={held(s) ? '1' : '0'}
+            data-search={`${s.short} ${s.sector} ${(s.members || []).map((m: any) => m.name).join(' ')}`.toLowerCase()}
+          >
+            <header class="card-head">
+              <div class="card-title">
+                <b>{s.short}</b>
+                <span class="cnt">{s.live}只</span>
+              </div>
+              <span class={`avg ${cls(s.avg)}`}>{fmt(s.avg)}</span>
+            </header>
+            <div class="card-meta">
+              <span><i class="up">↑{s.up}</i> / <i class="down">↓{s.down}</i></span>
+              <span class="bench">
+                {s.bench_name ? <>对应 <b>{s.bench_name}</b> <em class={cls(s.bench_chg)}>{fmt(s.bench_chg)}</em></> : <span class="muted">无行业基准</span>}
+              </span>
+              {s.rel != null && (
+                <span class={`rel ${cls(s.rel)}`} title="池均 − 行业基准">相对 {fmt(s.rel)}</span>
+              )}
+            </div>
+            <div class="chips">
+              {(s.members || []).map((m: any) => (
+                <span class={`chip ${cls(m.chg)}${holdCodes.has(m.code) ? ' hold' : ''}`} title={`${m.code} · 现价 ${m.price ?? '—'}`}>
+                  {m.name}
+                  <em>{fmt(m.chg)}</em>
+                </span>
+              ))}
+            </div>
+            <div class="card-detail">
+              <table>
+                <thead>
+                  <tr><th>标的</th><th>现价</th><th>当日</th><th>近一周</th><th>近一月</th></tr>
+                </thead>
+                <tbody>
+                  {(s.members || []).map((m: any) => (
+                    <tr class={holdCodes.has(m.code) ? 'hold-row' : ''}>
+                      <td>{m.name}<span class="code">{shortCode(m.code)}</span></td>
+                      <td class="num">{m.price != null ? m.price.toFixed(m.price < 10 ? 3 : 2) : '—'}</td>
+                      <td class={`num ${cls(m.chg)}`}>{fmt(m.chg)}</td>
+                      <td class={`num ${cls(m.week)}`}>{fmt(m.week)}</td>
+                      <td class={`num ${cls(m.month)}`}>{fmt(m.month)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p class="note">近一周 / 近一月为 A 股口径（云图接口对港股与 ETF 不提供区间涨跌，显示「—」）。</p>
+            </div>
+          </article>
+        ))}
+      </section>
+      <p class="empty" id="empty" hidden>没有匹配的板块或标的，换个关键词试试。</p>
+
+      <!-- 持仓当日 -->
+      <section class="holdings">
+        <h2>💼 持仓 / 计划标的 · 当日热力</h2>
+        <div class="hgrid">
+          {holdings.map((h: any) => (
+            <div class="hcard">
+              <div class="hname">{h.name}<span class="code">{shortCode(h.code)}</span></div>
+              <div class="hrow">
+                <span class="hprice">{h.price != null ? h.price.toFixed(h.price < 10 ? 3 : 2) : '—'}</span>
+                <span class={`hchg ${cls(h.chg)}`}>{fmt(h.chg)}</span>
+              </div>
+              <div class="hcost">
+                {h.cost != null ? <>成本 {h.cost} · 较成本 <b class={cls(h.pnl)}>{fmt(h.pnl)}</b></> : '未持仓（计划标的）'}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 说明 -->
+      <section class="about">
+        <h2>📐 口径说明</h2>
+        <ul>
+          <li><b>池均</b>：我的板块内成员当日涨跌幅<b>等权平均</b>（不含无行情标的）——回答「我这一篮子今天整体怎么样」。</li>
+          <li><b>对应行业</b>：该板块成员在云图里归属最多的行业（并列取规模更大的）；行业涨跌 = 该行业<b>全部成员</b>按规模（市值 / ETF 规模）加权、用实时涨跌重算，所以是「整个行业」而不是「我这几个成员」。</li>
+          <li><b>相对强弱</b> = 池均 − 行业基准：正数说明我选的这几只跑赢了行业，负数说明跑输——是选股结果，不是行业本身强弱。</li>
+          <li><b>颜色</b>：红涨绿跌（A 股习惯）。港股云图没有涨跌幅限制，色阶更浅；本页只用数值，不做色阶。</li>
+          <li><b>时间戳</b>：原样透传云图接口的 updatedAt。港股行情接口在盘中刷新较慢（常停在 11:59），A 股 / ETF 为实时。</li>
+          <li><b>边界</b>：云图接口不返回 CORS 头，浏览器端无法直连，故本页展示的是<b>每日收盘后生成的静态快照</b>；实时热力请到云图原站看。</li>
+        </ul>
+      </section>
+
+      <p class="foot-note">⚠️ 本站所有内容仅供学习与娱乐，不构成任何投资、理财或交易建议。市场有风险，决策需谨慎。</p>
+    </main>
+    <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer>
+
+    <style is:global>
+      .yt { max-width: 1000px; margin: 0 auto; padding: 40px 20px 56px; }
+      .yt .kicker { color: var(--accent); letter-spacing: 2px; font-size: 13px; margin: 0 0 8px; }
+      .yt h1 { font-size: 32px; margin: 0 0 10px; letter-spacing: 1px; }
+      .yt .sub { color: var(--muted); font-size: 14.5px; line-height: 1.9; margin: 0 0 14px; max-width: 820px; }
+      .yt .sub b { color: var(--fg); }
+      .yt a { color: var(--accent); text-decoration: none; }
+      .yt a:hover { text-decoration: underline; }
+      .yt .muted { color: var(--muted); }
+
+      .stamp { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 0 0 22px; }
+      .stamp b { color: var(--fg); font-weight: 600; }
+
+      /* 红涨绿跌 */
+      .up { color: #c0392b !important; }
+      .down { color: #1a8a3a !important; }
+      .flat { color: var(--muted) !important; }
+      :root[data-theme="dark"] .up { color: #ff6b6b !important; }
+      :root[data-theme="dark"] .down { color: #3ecf8e !important; }
+
+      /* 市场宽度 */
+      .breadth { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin: 0 0 14px; }
+      .bw-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+      .bw-head h2 { font-size: 17px; margin: 0; }
+      .bw-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--code-bg); margin-bottom: 10px; }
+      .bw-up { background: #c0392b; }
+      .bw-flat { background: #b0aec0; }
+      .bw-down { background: #1a8a3a; }
+      .bw-nums { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+      .bw-nums b { font-weight: 700; }
+
+      /* 指数 */
+      .indices { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0 0 20px; }
+      .idx { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--bg); }
+      .idx-name { font-size: 12px; color: var(--muted); }
+      .idx-chg { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      /* 筛选 */
+      .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+      .fbtn { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+      .fbtn:hover { border-color: var(--accent); }
+      .fbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .fbtn.hold { border-style: dashed; }
+      .fnum { font-size: 11px; opacity: .75; }
+      #q { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); min-width: 200px; flex: 1 1 180px; max-width: 280px; }
+      #q:focus { outline: none; border-color: var(--accent); }
+      .hint { font-size: 12px; color: var(--muted); margin: 4px 0 14px; }
+
+      /* 板块卡片 */
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+      .card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); transition: border-color .15s; }
+      .card:hover { border-color: var(--accent); }
+      .card[data-held="1"] { border-left: 3px solid var(--accent); }
+      .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .card-title b { font-size: 15.5px; }
+      .card-title .cnt { font-size: 11.5px; color: var(--muted); margin-left: 6px; }
+      .avg { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .card-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 6px 0 8px; align-items: baseline; }
+      .card-meta b { color: var(--fg); font-weight: 600; }
+      .card-meta em { font-style: normal; font-weight: 700; }
+      .card-meta i { font-style: normal; font-weight: 600; }
+      .rel { font-weight: 700; font-variant-numeric: tabular-nums; }
+      .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+      .chip { font-size: 12px; border: 1px solid var(--border); border-radius: 7px; padding: 2px 7px; display: inline-flex; gap: 5px; align-items: baseline; white-space: nowrap; }
+      .chip em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .chip.hold { background: var(--code-bg); border-color: var(--accent); }
+      .card-detail { display: none; margin-top: 10px; }
+      .card.open .card-detail { display: block; }
+      .card.open { grid-column: 1 / -1; }
+      .card-detail table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .card-detail th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); padding: 5px 6px; }
+      .card-detail td { border-bottom: 1px solid var(--border); padding: 6px; }
+      .card-detail .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .card-detail .code { color: var(--muted); font-size: 11px; margin-left: 6px; }
+      .card-detail .hold-row td:first-child { font-weight: 700; }
+      .note { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; }
+      .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 30px 0; }
+
+      /* 持仓 */
+      .holdings { margin-top: 32px; }
+      .holdings h2, .about h2 { font-size: 18px; margin: 0 0 12px; border-left: 4px solid var(--accent); padding-left: 10px; }
+      .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+      .hcard { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+      .hname { font-size: 13.5px; font-weight: 600; }
+      .hname .code { color: var(--muted); font-size: 11px; margin-left: 6px; font-weight: 400; }
+      .hrow { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 2px; }
+      .hprice { font-size: 16px; font-variant-numeric: tabular-nums; }
+      .hchg { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .hcost { font-size: 11.5px; color: var(--muted); }
+
+      /* 说明 */
+      .about { margin-top: 34px; border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; background: var(--code-bg); }
+      .about ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.9; color: var(--fg); }
+      .about li { margin-bottom: 6px; }
+      .about b { color: var(--accent); }
+
+      .foot-note { color: var(--muted); font-size: 13px; margin-top: 32px; text-align: center; }
+      footer { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 16px; border-top: 1px solid var(--border); margin-top: 24px; }
+
+      body::before { content: ""; position: fixed; inset: 0; background-image: var(--bg-url); background-size: cover; background-position: center top; background-repeat: no-repeat; opacity: 0.10; z-index: -1; pointer-events: none; }
+      :root[data-theme="dark"] body::before { opacity: 0.06; }
+      @media (max-width: 560px) {
+        .yt { padding: 28px 14px 44px; }
+        .yt h1 { font-size: 26px; }
+        .grid { grid-template-columns: 1fr; }
+        .avg { font-size: 18px; }
+      }
+    </style>
+
+    <script is:inline>
+      (function () {
+        var grid = document.getElementById('grid');
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+        var btns = Array.prototype.slice.call(document.querySelectorAll('.fbtn'));
+        var q = document.getElementById('q');
+        var empty = document.getElementById('empty');
+        var hint = document.getElementById('hint');
+        var state = { g: '全部', q: '' };
+
+        function apply() {
+          var shown = 0;
+          cards.forEach(function (c) {
+            var gOk = state.g === '全部' || (state.g === '__hold' ? c.dataset.held === '1' : c.dataset.group === state.g);
+            var qOk = !state.q || c.dataset.search.indexOf(state.q) !== -1;
+            var ok = gOk && qOk;
+            c.hidden = !ok;
+            if (ok) shown++;
+          });
+          empty.hidden = shown > 0;
+          hint.textContent = '红涨绿跌 · 当前 ' + shown + ' 个板块 · 点击板块卡片展开成员明细';
+        }
+
+        btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            btns.forEach(function (x) { x.classList.remove('on'); });
+            b.classList.add('on');
+            state.g = b.dataset.g;
+            apply();
+          });
+        });
+        q.addEventListener('input', function () {
+          state.q = (q.value || '').trim().toLowerCase();
+          apply();
+        });
+        cards.forEach(function (c) {
+          c.addEventListener('click', function (e) {
+            if (e.target && e.target.closest && e.target.closest('table')) return;
+            c.classList.toggle('open');
+          });
+        });
+        apply();
+      })();
+    </script>
+  </body>
+</html>
