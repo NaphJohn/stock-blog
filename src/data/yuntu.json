@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-24 15:55:50",
+ "generated_at": "2026-12-24 16:40:50",
  "data_time": {
-  "a_share": "15:55",
-  "etf": "15:54",
+  "a_share": "16:15",
+  "etf": "16:15",
   "hk": "11:59",
-  "index": "15:55"
+  "index": "16:15"
  },
  "breadth": {
   "advance": 2943,
@@ -14,7 +14,7 @@
   "turnover_prev": 1319017190000,
   "turnover_delta": -113205540000,
   "index_chg": 0.2655394142466581,
-  "updated_at": "2026-12-24T15:55:01+08:00"
+  "updated_at": "2026-12-24T16:40:16+08:00"
  },
  "indices": [
   {
