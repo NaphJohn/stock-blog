@@ -16,6 +16,19 @@ const intel = Object.entries(intelMods)
   })
   .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
+// 市场情报周总结：中英双版，同样自动 glob，避免两个自动化同时手写首页。
+const weeklyMods = import.meta.glob('./blog/weekly-*.md', { eager: true }) as Record<string, any>;
+const weekly = Object.entries(weeklyMods)
+  .map(([key, mod]) => {
+    const slug = key.split('/').pop()!.replace('.md', '');
+    return {
+      href: base + 'blog/' + slug,
+      title: mod.frontmatter?.title ?? slug,
+      date: mod.frontmatter?.pubDate ?? '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
 // 专栏章节：前 4 节免费，后面打赏付费。
 const course = {
   name: '基金策略 · 四步定投实战',
@@ -156,6 +169,9 @@ const zsxqUrl = 'https://wx.zsxq.com/group/48882485424288/topic/1442551421441858
         ) : (
           <p>暂无更新，每交易日盘后发布。</p>
         )}
+        {weekly.length > 0 && (
+          <p class="weekly">📊 本周总结：<a href={weekly[0].href}>{weekly[0].title}</a><span class="date">{weekly[0].date}</span></p>
+        )}
       </section>
 
       <section class="zsxq-cta">
@@ -203,6 +219,7 @@ const zsxqUrl = 'https://wx.zsxq.com/group/48882485424288/topic/1442551421441858
       .intel-latest a:hover { text-decoration: underline; }
       .intel-latest .date { color: var(--muted); font-size: 12px; margin-left: 10px; }
       .intel-latest .more { font-size: 13px; font-weight: 600; }
+      .intel-latest .weekly { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 
       .foot-note { color: var(--muted); font-size: 13px; margin-top: 36px; text-align: center; }
       .zsxq-cta { margin-top: 28px; padding: 22px; border: 1px solid #7c3aed; border-radius: 12px; background: rgba(124,58,237,0.07); }

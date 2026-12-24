@@ -86,6 +86,19 @@ const intel = Object.entries(intelMods)
     };
   })
   .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+// Weekly market intel summary: bilingual, auto-globbed so no manual homepage edits.
+const weeklyMods = import.meta.glob('./blog/weekly-*.md', { eager: true }) as Record<string, any>;
+const weekly = Object.entries(weeklyMods)
+  .map(([key, mod]) => {
+    const slug = key.split('/').pop()!.replace('.md', '');
+    return {
+      href: base + 'en/blog/' + slug,
+      title: mod.frontmatter?.title ?? slug,
+      date: mod.frontmatter?.pubDate ?? '',
+    };
+  })
+  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 ---
 
 <!doctype html>
@@ -171,6 +184,9 @@ const intel = Object.entries(intelMods)
           </ul>
         ) : (
           <p class="series-desc">No issue yet — published after each trading day.</p>
+        )}
+        {weekly.length > 0 && (
+          <p class="series-desc">📊 Weekly summary: <a href={weekly[0].href}>{weekly[0].title}</a> · {weekly[0].date}</p>
         )}
       </section>
 
