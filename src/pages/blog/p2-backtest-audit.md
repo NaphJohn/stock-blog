@@ -193,6 +193,6 @@ pubDate: 2026-12-24
 
 ---
 
-**方法论附录**：回测脚本在 `/Users/hangkai/WorkBuddy/Claw/_bt/`，5 个文件：`parse_signals.py`（从 222 份每日存档提取信号）、`analyze.py`（收益与止损分布）、`benchmark.py`（基准对比）、`mechanism.py`（四个根因的分组检验）、`selection_test.py`（榜单 vs 随机）、`discipline.py`（按纪律模拟执行与敏感性）。全部用腾讯 ifzq 前复权日 K，可复跑。
+**方法论附录**：回测脚本在 `/Users/hangkai/WorkBuddy/Claw/_bt/`，6 个文件：`parse_signals.py`（从 222 份每日存档提取信号）、`analyze.py`（收益与止损分布）、`benchmark.py`（基准对比）、`mechanism.py`（四个根因的分组检验）、`selection_test.py`（榜单 vs 随机）、`discipline.py`（按纪律模拟执行与敏感性）。全部用腾讯 ifzq 前复权日 K，可复跑。
 
 > 免责声明：本文是对自身量化信号系统的回测审计，记录的是这套规则在 2026 下半年行情中的实际表现，不构成任何投资建议。历史回测不预示未来收益。

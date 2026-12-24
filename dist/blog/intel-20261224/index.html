@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="zh" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>每日市场情报 · 2026-12-24：IC 四合约年化贴水齐聚 -10% 附近 · 股市笔记</title><meta name="description" content="股东福利今日无新增公告；国家队 ETF 当日净流入无可靠公开数据；未来 7 日 25 只个股除权除息；IC 四合约年化贴水 -10.00%~-10.38%（12-23）；中证红利股息率最近可靠值 4.28%、滚动 5 年分位 3.8%（12-18），当日值待核实。"><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/" class="brand">股市笔记</a> <nav> <a href="/stock-blog/">每日市场情报</a> <span class="lang-switch"> <span class="cur">中文</span><span class="sep">/</span><a href="/stock-blog/en/blog/intel/">English</a> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：每日市场情报</span> <h1>每日市场情报 · 2026-12-24：IC 四合约年化贴水齐聚 -10% 附近</h1> <time datetime="2026-12-24">2026年12月24日</time> <div id="post-wrap" data-free="0" style="position:relative"> <article class="prose" id="post-content"> <h2 id="-今日最值得关注">★ 今日最值得关注</h2>
+<ul>
+<li><strong>IC 四个合约年化贴水高度一致，落在 -10.00% ~ -10.38%</strong>（近月 IC2701 -10.23%、次月 IC2702 -10.06%、当季 IC2703 -10.00%、远月 IC2706 -10.38%）。期限结构几乎平坦，说明对冲盘对远月的贴水定价与近月一致。<strong>数据日期 2026-12-23（T-1）</strong>：新浪期货日 K 尚未更新至 12/24，脚本按同日对齐取中证500 现货 6376.70，故本项为 T-1 数据，不作为当日读数。</li>
+<li><strong>红利估值口径分歧需注意</strong>：广发金工 Wind 口径下中证红利股息率 4.28%、滚动 5 年分位仅 3.8%（截至 12-18），而部分机构以股债性价比/全历史口径报「95% 以上极值分位」，二者不是同一指标，不可混用。</li>
+</ul>
+<blockquote>
+<p>数据口径说明：以下「脚本实抓」与「检索补充」分开标注来源与数据日期；凡 T-1 或历史区间数据均明示日期，不误报为 2026-12-24 当日值。不编造任何数值，检索不到即写「未取得」/「无可靠公开数据」。</p>
+</blockquote>
+<h2 id="1--股东福利">1 · 股东福利</h2>
+<p><strong>数据日期：2026-12-24（公开公告检索）</strong></p>
+<ul>
+<li><strong>今日无新增公告</strong>。检索巨潮资讯、新华财经、东方财富、财联社等公开渠道，2026-12-24 未见上市公司新披露的股东回馈活动（实物 / 优惠券 / 抽奖）公告。</li>
+<li>存续活动参考（<strong>非今日新增</strong>）：双塔食品（002481）于 2026-12-14 落款、2026-12-15 披露《关于股东回馈活动的自愿性信息披露公告》，活动期间任一交易日收市后持股 ≥100 股的股东可经认证参与转盘抽奖，100% 中奖，奖品为 0 元 / 三折 / 五折商品兑换券（每人限领一张）。<strong>活动申领截止 2027-01-31 24:00；大转盘抽奖截止 2027-01-29 24:00</strong>，逾期自动失效。（来源：巨潮资讯网 / 深交所公告，公告日期 2026-12-15）</li>
+</ul>
+<h2 id="2--国家队-etf-净流入金额">2 · 国家队 ETF 净流入金额</h2>
+<p><strong>数据日期：2026-12-24（公开报道检索）</strong></p>
+<ul>
+<li><strong>当日净流入金额：无可靠公开数据</strong>。未检索到 2026-12-24 关于「汇金 / 国新 / 国家队增持 ETF 净流入金额」的可靠公开报道；严禁用行情、成交额或份额反推金额。</li>
+<li>相关公开口径（<strong>均为背景，非当日国家队金额</strong>）：
+<ul>
+<li>2026-12-23 全市场 ETF 资金整体净流入 211.68 亿元，其中宽基型 180.16 亿元；易方达沪深300ETF（510310）净流入 145.99 亿元、华夏中证500ETF（512500）净流入 35.15 亿元。来源：新浪财经 7x24 快讯（2026-12-24 08:16 发布）、财联社盯盘数据（2026-12-24 09:13 发布）；<strong>数据日期 2026-12-23，全市场口径而非国家队口径</strong>。</li>
+<li>中信证券研报估算：2026-10-14 至 12-15，18 只主要宽基 ETF 累计净申购约 7485 亿元，11-27 之后转为平稳小额增持、日均约 109 亿元。来源：公募排排网 / 网易财经转引（2026-12-20 发布）；<strong>区间估算，非当日数据</strong>。</li>
+<li>2026-12-24 尾盘沪深300ETF华泰柏瑞（510300）最近 10 分钟成交超 30 亿元，午后中证1000ETF华夏、科创50ETF易方达、创业板ETF易方达显著放量。来源：财联社盯盘（2026-12-24）；<strong>成交额不等于净流入，禁止据此反推国家队买入金额</strong>。</li>
+</ul>
+</li>
+<li>宽基 ETF 行情（<strong>脚本实抓</strong>，腾讯行情，2026-12-24 收盘/最近价）：</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ETF</th><th>代码</th><th>最新价</th><th>涨跌</th></tr></thead><tbody><tr><td>沪深300ETF华泰柏瑞</td><td>sh510300</td><td>4.0060</td><td>+0.07%</td></tr><tr><td>沪深300ETF易方达</td><td>sh510310</td><td>3.8880</td><td>-0.10%</td></tr><tr><td>上证50ETF华夏</td><td>sh510050</td><td>2.8300</td><td>-0.28%</td></tr><tr><td>中证500ETF南方</td><td>sh510500</td><td>6.4470</td><td>+0.55%</td></tr><tr><td>科创50ETF华夏</td><td>sh588000</td><td>1.3360</td><td>+1.44%</td></tr><tr><td>沪深300ETF嘉实</td><td>sz159919</td><td>4.1770</td><td>-0.12%</td></tr><tr><td>创业板ETF易方达</td><td>sz159915</td><td>2.2550</td><td>+0.53%</td></tr></tbody></table>
+<h2 id="3--近期股票分红未来-7-日除权除息">3 · 近期股票分红（未来 7 日除权除息）</h2>
+<p><strong>数据日期：2026-12-24（脚本实抓，来源：东方财富 RPT_SHAREBONUS_DET，按 EX_DIVIDEND_DATE 升序；共 25 条，覆盖 12/24—12/31）</strong></p>
+<p>当日（12/24）实施分配 5 只：艾罗能源 10 派 31.25 元、江天科技 10 派 2.50 元、立高食品 10 派 2.00 元、新疆冠农 10 派 1.50 元、飞凯材料 10 派 0.40 元。周内金额较高者：12/28 古井贡酒 10 派 10.00 元、12/30 国城矿业 10 派 5.20 元、12/30 川仪股份 10 派 3.00 元。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>除权除息日</th><th>代码</th><th>名称</th><th>方案（含税）</th><th>税前派息(每10股,元)</th><th>进度</th></tr></thead><tbody><tr><td>2026-12-24</td><td>300973</td><td>立高食品</td><td>10派2.00元(含税,扣税后1.80元)</td><td>2</td><td>实施分配</td></tr><tr><td>2026-12-24</td><td>300398</td><td>飞凯材料</td><td>10派0.40元(含税,扣税后0.36元)</td><td>0.4</td><td>实施分配</td></tr><tr><td>2026-12-24</td><td>600251</td><td>新疆冠农</td><td>10派1.50元(含税,扣税后1.35元)</td><td>1.5</td><td>实施分配</td></tr><tr><td>2026-12-24</td><td>688717</td><td>艾罗能源</td><td>10派31.25元(含税,扣税后28.125元)</td><td>31.25</td><td>实施分配</td></tr><tr><td>2026-12-24</td><td>920121</td><td>江天科技</td><td>10派2.50元(含税,扣税后2.25元)</td><td>2.5</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>002098</td><td>浔兴股份</td><td>10派0.50元(含税,扣税后0.45元)</td><td>0.5</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>603435</td><td>嘉德利</td><td>10派1.30元(含税,扣税后1.17元)</td><td>1.3</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>601800</td><td>中国交建</td><td>10派0.9016元(含税,扣税后0.8114元)</td><td>0.9016</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>600256</td><td>广汇能源</td><td>10派2.10元(含税,扣税后1.89元)</td><td>2.1</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>605016</td><td>百龙创园</td><td>10派1.00元(含税,扣税后0.90元)</td><td>1</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>300360</td><td>炬华科技</td><td>10派1.50元(含税,扣税后1.35元)</td><td>1.5</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>603408</td><td>建霖家居</td><td>10派1.80元(含税,扣税后1.62元)</td><td>1.8</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>601339</td><td>百隆东方</td><td>10派1.00元(含税,扣税后0.90元)</td><td>1</td><td>实施分配</td></tr><tr><td>2026-12-25</td><td>000617</td><td>中油资本</td><td>10派0.55元(含税,扣税后0.495元)</td><td>0.55</td><td>实施分配</td></tr><tr><td>2026-12-28</td><td>000596</td><td>古井贡酒</td><td>10派10.00元(含税,扣税后9.00元)</td><td>10</td><td>实施分配</td></tr><tr><td>2026-12-28</td><td>600278</td><td>东方创业</td><td>10派0.24元(含税,扣税后0.216元)</td><td>0.24</td><td>实施分配</td></tr><tr><td>2026-12-28</td><td>002507</td><td>涪陵榨菜</td><td>10派2.00元(含税,扣税后1.80元)</td><td>2</td><td>实施分配</td></tr><tr><td>2026-12-28</td><td>688117</td><td>圣诺生物</td><td>10派0.2269元(含税,扣税后0.2042元)</td><td>0.2269</td><td>实施分配</td></tr><tr><td>2026-12-29</td><td>301275</td><td>汉朔科技</td><td>10派3.00元(含税,扣税后2.70元)</td><td>3</td><td>实施分配</td></tr><tr><td>2026-12-29</td><td>688835</td><td>高凯技术</td><td>10派4.00元(含税,扣税后3.60元)</td><td>4</td><td>实施分配</td></tr><tr><td>2026-12-30</td><td>603100</td><td>川仪股份</td><td>10派3.00元(含税,扣税后2.70元)</td><td>3</td><td>实施分配</td></tr><tr><td>2026-12-30</td><td>600909</td><td>华安证券</td><td>10派1.00元(含税,扣税后0.90元)</td><td>1</td><td>实施分配</td></tr><tr><td>2026-12-30</td><td>000688</td><td>国城矿业</td><td>10派5.20元(含税,扣税后4.68元)</td><td>5.2</td><td>实施分配</td></tr><tr><td>2026-12-30</td><td>000833</td><td>粤桂股份</td><td>10派1.00元(含税,扣税后0.90元)</td><td>1</td><td>实施分配</td></tr><tr><td>2026-12-31</td><td>920238</td><td>长鹰硬科</td><td>10派4.20元(含税,扣税后3.78元)</td><td>4.2</td><td>实施分配</td></tr></tbody></table>
+<h2 id="4--ic-贴水测算">4 · IC 贴水测算</h2>
+<p><strong>数据日期：2026-12-23（T-1，脚本实抓：新浪期货日 K + 新浪中证500 日 K 同日对齐）</strong></p>
+<p>中证500 现货收盘 <strong>6376.70</strong>；期货为同日收盘，到期日按当月第三个周五估算。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>合约</th><th>期货收盘</th><th>基差</th><th>基差率</th><th>剩余天数</th><th>年化贴水</th><th>到期日(估)</th></tr></thead><tbody><tr><td>IC2701</td><td>6335.60</td><td>-41.10</td><td>-0.645%</td><td>23</td><td>-10.23%</td><td>2027-01-15</td></tr><tr><td>IC2702</td><td>6274.80</td><td>-101.90</td><td>-1.598%</td><td>58</td><td>-10.06%</td><td>2027-02-19</td></tr><tr><td>IC2703</td><td>6226.40</td><td>-150.30</td><td>-2.357%</td><td>86</td><td>-10.00%</td><td>2027-03-19</td></tr><tr><td>IC2706</td><td>6055.60</td><td>-321.10</td><td>-5.036%</td><td>177</td><td>-10.38%</td><td>2027-06-18</td></tr></tbody></table>
+<blockquote>
+<p>基差 = 期货 − 现货，负值即贴水；年化 = 基差率 × 365 / 剩余自然日。节假日顺延未处理，临近交割合约的年化会失真，看当季 / 下季更稳。</p>
+</blockquote>
+<h2 id="5--红利指数股息率">5 · 红利指数股息率</h2>
+<p><strong>行情数据日期：2026-12-24（脚本实抓 / 中证指数公司官网 15:00）；股息率当日值：待核实 / 未取得</strong></p>
+<ul>
+<li>中证红利（000922）2026-12-24 收盘 <strong>5561.79（-0.56%）</strong>，昨收 5593.15，成交额 414.2 亿元（来源：脚本实抓 / 中证指数公司官网，行情时间戳 20261224154209）。</li>
+<li><strong>2026-12-24 当日股息率、近 5 年分位、与 10 年期国债收益率之差：未取得</strong>（指数估值口径无稳定公开接口，当日值「待核实」）。</li>
+<li>最近可靠公开值（<strong>明确非当日</strong>）：
+<ul>
+<li><strong>股息率 4.28%，滚动 5 年分位 3.8%</strong>，数据截至 <strong>2026-12-18</strong>，Wind 口径。来源：广发金工《红利资产周度跟踪-20261218》（2026-12-22 发布）。</li>
+<li><strong>同期 10 年期国债到期收益率 1.51%，股债利差 2.77 个百分点</strong>，数据截至 <strong>2026-12-18</strong>（Wind / 中债估值）。来源：腾讯新闻「红利策略信号灯」（2026-12-21 发布）。</li>
+<li>2026-12-24 媒体引用数据（<strong>数据截至 2026-12-23</strong>）：中证红利股息率 4.25%、10 年期国债收益率约 1.50%、利差约 275BP，来源：新浪基金 / 每日经济新闻（2026-12-24）；同日另一报道引用 Wind 12-23 口径为股息率 4.20%、10 年期国债 1.52%、利差约 2.68 个百分点，来源：每日经济新闻（2026-12-24）。不同来源股息率口径存在差异（计算用股本 / 近12个月分红等），勿混用。</li>
+<li>口径提示：部分机构以历史全样本或股债性价比口径报「95% 以上极值分位」，与广发滚动 5 年股息率分位 3.8% 属不同分位定义，不可互相替代。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p>仅作跟踪记录，不构成买卖指令。</p> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section>  <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer> </body></html>
