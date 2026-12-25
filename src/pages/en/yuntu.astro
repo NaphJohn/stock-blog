@@ -70,7 +70,7 @@ const holdings = d.holdings || [];
         <span>ETF <b>{d.data_time?.etf}</b></span>
         <span>HK <b>{d.data_time?.hk}</b></span>
         <span>Index <b>{d.data_time?.index}</b></span>
-        <span class="muted">Snapshot generated {d.generated_at} (refreshed after each close)</span>
+        <span class="muted">Snapshot generated {d.generated_at} (refreshed at 11:05 / 14:50 / 20:30 on trading days)</span>
       </p>
 
       <section class="breadth">
@@ -195,7 +195,7 @@ const holdings = d.holdings || [];
           <li><b>Relative strength</b> = pool avg − industry: positive means my picks beat the industry — that's selection, not the industry itself.</li>
           <li><b>Colors</b>: red = up, green = down (A-share convention).</li>
           <li><b>Timestamps</b>: passed through from the API's updatedAt. The HK quote endpoint refreshes slowly intraday (often stuck at 11:59); A-shares / ETF are live.</li>
-          <li><b>Boundary</b>: the API sends no CORS headers, so the browser cannot call it directly — this page renders a <b>static snapshot generated after each close</b>. For live heat, use the original site.</li>
+          <li><b>Boundary</b>: the API sends no CORS headers, so the browser cannot call it directly — this page renders a <b>static snapshot generated at 11:05 / 14:50 / 20:30 on trading days</b> (roughly 2–4 minutes of push plus Pages rebuild delay, not second-by-second live). For live heat, use the original site.</li>
         </ul>
       </section>
 

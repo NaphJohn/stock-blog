@@ -71,7 +71,7 @@ const holdings = d.holdings || [];
         <span>ETF <b>{d.data_time?.etf}</b></span>
         <span>港股 <b>{d.data_time?.hk}</b></span>
         <span>指数 <b>{d.data_time?.index}</b></span>
-        <span class="muted">页面快照生成于 {d.generated_at}（每日收盘后刷新）</span>
+        <span class="muted">页面快照生成于 {d.generated_at}（交易日 11:05 / 14:50 / 20:30 刷新）</span>
       </p>
 
       <!-- 市场宽度 -->
@@ -202,7 +202,7 @@ const holdings = d.holdings || [];
           <li><b>相对强弱</b> = 池均 − 行业基准：正数说明我选的这几只跑赢了行业，负数说明跑输——是选股结果，不是行业本身强弱。</li>
           <li><b>颜色</b>：红涨绿跌（A 股习惯）。港股云图没有涨跌幅限制，色阶更浅；本页只用数值，不做色阶。</li>
           <li><b>时间戳</b>：原样透传云图接口的 updatedAt。港股行情接口在盘中刷新较慢（常停在 11:59），A 股 / ETF 为实时。</li>
-          <li><b>边界</b>：云图接口不返回 CORS 头，浏览器端无法直连，故本页展示的是<b>每日收盘后生成的静态快照</b>；实时热力请到云图原站看。</li>
+          <li><b>边界</b>：云图接口不返回 CORS 头，浏览器端无法直连，故本页展示的是<b>交易日盘中 11:05 / 14:50 与收盘后 20:30 生成的静态快照</b>（推送 + Pages 重建约 2–4 分钟延迟，非秒级实时）；实时热力请到云图原站看。</li>
         </ul>
       </section>
 
