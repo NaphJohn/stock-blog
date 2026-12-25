@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="en" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>Field Notes (4): I Searched for the Highest Win-Rate Playbook. It Only Worked in 2025. · Market Notes</title><meta name="description" content="Four executable playbooks on one backtest desk: tiered dip-buying, four-condition right-side breakout, equal-weight pool, low-vol top 20. The best headline win rate is 66.7%, but drops to 42.7% in 2026. The apparent edge was 2025 beta. Includes stop-loss truncation and portfolio-level verification."><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/en/" class="brand">Market Notes</a> <nav> <a href="/stock-blog/en/">实盘踩坑手记</a> <span class="lang-switch"> <a href="/stock-blog/blog/p4-playbook-winrate">中文</a><span class="sep">/</span><span class="cur">English</span> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：实盘踩坑手记</span> <h1>Field Notes (4): I Searched for the Highest Win-Rate Playbook. It Only Worked in 2025.</h1> <time datetime="2026-12-25">December 25, 2026</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>Section 4 of <em>Field Notes on Costly Mistakes</em> (free). The first three sections proved that I cannot pick winners in advance. This section asks a more practical question: if I cannot pick individual stocks, <strong>can I switch to a playbook that simply wins more often?</strong></p>
+</blockquote>
+<p><strong>Short answer</strong>: I put four directly executable playbooks on the same dataset. <strong>There is no playbook with a stable high win rate.</strong></p>
+<ul>
+<li>The highest headline win rate belongs to “tiered dip-buying on deep declines, no stop-loss, 120-day hold”: <strong>66.7%</strong> across the full sample, mean <strong>+30.63%</strong>. Split by year, 2025 was <strong>81.7% / +46.70%</strong>, but 2026 falls to <strong>42.7% / +5.03%</strong>. <strong>The high win rate was almost entirely 2025 beta.</strong></li>
+<li>My own four-condition right-side breakout rules, defined on 2026-11-11, delivered a 20-day win rate of <strong>44.1%</strong>, 60-day <strong>30.2%</strong>, 120-day <strong>24.4%</strong>, with stop-loss hit rates of 46.6%–73.5%. It is <strong>not</strong> a high-win-rate approach; it survives on payoff ratio (2.75–8.17).</li>
+<li>Equal-weighting the whole pool won <strong>63.6%</strong> of non-overlapping 20-day windows, with an excess win rate of <strong>72.7%</strong> versus CSI 300 (t=3.75), but that is diversification capturing a fat tail, not stock-picking skill. Low-vol Top 20 won <strong>72.7%</strong> of windows, yet its excess t-stat was only <strong>1.08</strong> — high win rate from beta.</li>
+<li>Turn dip-buying into an actual portfolio (open one batch every 20 trading days, equal-weight, hold 120 days with overlapping positions): weekly mark-to-market change wins <strong>48.3%</strong> of the time, mean <strong>−0.31%</strong>. <strong>Attractive single-trade statistics do not translate into portfolio returns.</strong></li>
+</ul>
+<h2 id="0-setup-and-scope">0. Setup and scope</h2>
+<p>Fully aligned with Sections 2 and 3 for direct comparison:</p>
+<ul>
+<li>Data: <code>/tmp/bt_kline_cache/</code> forward-adjusted daily K-lines, <strong>144 A-share stocks</strong> (ETFs, treasury reverse repos and indices excluded), <strong>701 trading days</strong> (2024-01-31 to 2026-12-24; local cache sourced from Tencent ifzq forward-adjusted quotes)</li>
+<li>No look-ahead: signal on day d uses only data up to d; <strong>entry at next-day open O[d+1]</strong>, exit at close after H days</li>
+<li>With a stop-loss, each day’s low is checked conservatively; a touch exits at the stop price</li>
+<li>Win rate = share of trades with positive return; payoff ratio = mean gain / |mean loss|; the same ticker at the same tier is counted at most once per 60 days to avoid repeated-leader inflation</li>
+</ul>
+<p><strong>Boundary to state up front</strong>: a 252-day rolling high means the earliest signals fall in early 2025, so effective samples cover only <strong>2025–2026</strong>, and the pool itself was maintained around technology and robotics themes, which introduces selection bias. All figures below hold within that boundary.</p>
+<h2 id="1-playbook-a-tiered-dip-buying-off-the-52-week-high-085--080--072">1. Playbook A: Tiered dip-buying off the 52-week high (0.85 / 0.80 / 0.72)</h2>
+<p>This is the source of the “0.85 watch line + 0.80/0.72/0.65 execution tiers” in my daily monitoring email. Previously only the fixed −7% stop version was tested; here no-stop and volatility-adaptive stops are tested side by side.</p>
+<p>Source: <code>_bt/playbook_test.py</code>, forward-adjusted daily K-lines, 2024-01-31 to 2026-12-24.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Playbook</th><th>Hold</th><th>No stop: mean / win rate</th><th>Adaptive stop: mean / win rate</th><th>Stop hit rate</th></tr></thead><tbody><tr><td>0.85H trigger</td><td>20d</td><td>+3.63% / 52.0%</td><td>+2.93% / 48.8%</td><td>25.5%</td></tr><tr><td>0.85H trigger</td><td>60d</td><td>+12.17% / 54.3%</td><td>+8.56% / 39.4%</td><td>54.3%</td></tr><tr><td>0.85H trigger</td><td>120d</td><td>+26.44% / 60.9%</td><td>+14.49% / 34.1%</td><td>63.2%</td></tr><tr><td>0.80H trigger</td><td>60d</td><td>+15.94% / 58.7%</td><td>+11.22% / 43.4%</td><td>46.7%</td></tr><tr><td>0.80H trigger</td><td>120d</td><td><strong>+31.09% / 62.2%</strong></td><td>+20.59% / 37.0%</td><td>58.2%</td></tr><tr><td>0.72H trigger</td><td>20d</td><td>+5.22% / 63.3%</td><td>+4.61% / 60.3%</td><td>21.0%</td></tr><tr><td>0.72H trigger</td><td>120d</td><td><strong>+30.63% / 66.7%</strong></td><td>+23.37% / 44.2%</td><td>53.2%</td></tr></tbody></table>
+<p><strong>The counterintuitive result</strong>: Section 2 reported “20% win rate, −2.53% mean” for the top-pick list, while 0.85H with no stop and a 60-day hold produces 54.3% / +12.17%. There is no contradiction. Exactly one variable changed — <strong>the stop-loss cut off the right tail of the fat distribution</strong>. After buying at 0.85H, 63.2% of trades hit the adaptive stop within 120 days, but the minority that survive contribute most of the return.</p>
+<p>This is not an argument to abandon stops. See the next section.</p>
+<h2 id="2-robustness-where-did-the-high-win-rate-come-from">2. Robustness: where did the high win rate come from</h2>
+<p>Source: <code>_bt/playbook_robust.py</code>, same setup, 120-day hold, no stop.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Subsample</th><th>0.80H mean / win rate</th><th>0.72H mean / win rate</th></tr></thead><tbody><tr><td>2025</td><td>+45.40% / 75.4%</td><td>+46.70% / 81.7%</td></tr><tr><td>2026</td><td>+7.55% / 40.4%</td><td>+5.03% / 42.7%</td></tr><tr><td>CSI 300 up over holding window</td><td>+42.16% / 73.1%</td><td>+45.67% / 77.2%</td></tr><tr><td>CSI 300 down over holding window</td><td>+8.87% / 40.3%</td><td>−0.49% / 44.8%</td></tr></tbody></table>
+<p><strong>The supposed 66.7% win rate came almost entirely from the 2025 rally.</strong> In 2026 it falls back to a coin flip, and the medians are already negative (0.80H −7.03%, 0.72H −6.50%).</p>
+<p><strong>The cost of running without stops is equally explicit</strong> (0.80H / 0.72H, 120-day hold): median peak-to-trough drawdown during the holding period was <strong>−26.2% / −26.6%</strong>; 42.1% / 40.1% of trades drew down more than −30% at some point, and 8.6% / 6.0% more than −50%. For anyone whose first priority is drawdown control, this is not a distribution you can ignore.</p>
+<p><strong>More decisive is the portfolio layer</strong>: simulate “buy every 0.80H trigger, equal-weight, hold 120 days, open one batch every 20 trading days” with real overlapping positions. The weekly mark-to-market change wins only <strong>48.3%</strong> of the time, mean <strong>−0.31%</strong>. The “+31%” in single-trade statistics does not survive implementation, because persistent declines keep occupying capital while genuine winners often never reach a buy tier.</p>
+<h2 id="3-playbook-b-four-condition-right-side-breakout-my-own-rules">3. Playbook B: Four-condition right-side breakout (my own rules)</h2>
+<p>On 2026-11-11 I replaced the absolute ban on chasing green candles with conditional right-side entries: (1) volume breakout above a 20-day platform with volume > 1.2× the 5-day average, (2) a lower-volume retest within 5 days that holds above the breakout day low, (3) stop at the platform floor, (4) half-sized first entry. <strong>Its win rate had never been tested.</strong></p>
+<p>Entry at the open after the retest day; stop = max(platform floor, breakout day low × 0.98); stop distance capped at 2%–15%; <strong>1,035 trades</strong>. Source: <code>_bt/playbook_test.py</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Hold</th><th>Mean</th><th>Median</th><th>Win rate</th><th>Payoff ratio</th><th>Stop hit rate</th></tr></thead><tbody><tr><td>20d</td><td>+3.66%</td><td>−2.37%</td><td><strong>44.1%</strong></td><td>2.75</td><td>46.6%</td></tr><tr><td>60d</td><td>+4.56%</td><td>−4.28%</td><td><strong>30.2%</strong></td><td>4.78</td><td>65.9%</td></tr><tr><td>120d</td><td>+7.78%</td><td>−4.63%</td><td><strong>24.4%</strong></td><td>8.17</td><td>73.5%</td></tr></tbody></table>
+<p><strong>Positive expectation, low win rate, negative median throughout.</strong> This is a classic “a few large trend winners pay for many small losses” distribution: nearly half of the trades are stopped out, and the survivors pull the mean positive.</p>
+<p>So the correct role of these rules is a <strong>low-win-rate, high-payoff probe</strong>, not a “breakouts tend to win” system. It does not contradict the earlier sections: cross-sectional ranking cannot identify winners, but a stop-anchored breakout format at least caps each loss, at the cost of win rate. The conditions I set — first entry ≤1.5% of total capital, exit unconditionally on a break of the platform — are precisely what make this distribution viable. Size it up or refuse to honor the stop and it turns from positive expectation into ruin.</p>
+<h2 id="4-playbooks-c--d-equal-weight-pool-and-low-vol-top-20">4. Playbooks C / D: Equal-weight pool and low-vol Top 20</h2>
+<p>No stock selection, only a fixed rebalance cadence: one non-overlapping 20-trading-day window, 22 windows in total. Source: <code>_bt/playbook_test.py</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Playbook</th><th>Mean</th><th>Window win rate</th><th>CSI 300 mean / win rate</th><th>Excess</th><th>Excess t</th><th>Excess win rate</th></tr></thead><tbody><tr><td>C Equal-weight pool</td><td>+1.96%</td><td>63.6%</td><td>+0.12% / 50.0%</td><td>+1.84%</td><td><strong>3.75</strong></td><td>72.7%</td></tr><tr><td>D Low-vol Top 20</td><td>+1.39%</td><td><strong>72.7%</strong></td><td>+0.12% / 50.0%</td><td>+1.28%</td><td>1.08</td><td>50.0%</td></tr></tbody></table>
+<p>This table separates “high win rate” from “has excess return”:</p>
+<ul>
+<li><strong>Low-vol Top 20 has the highest win rate (72.7%)</strong>, but its excess win rate versus the benchmark is only 50% with t=1.08. It is beta stability — rising a bit less and falling a bit less — not alpha.</li>
+<li><strong>Equal-weighting has the most solid excess (t=3.75)</strong>, but recall Section 3: while equal-weight returned +2.58%, <strong>median excess was only +0.02%</strong>. It wins by not missing the 1–3 extreme winners, not by having most names outperform.</li>
+</ul>
+<h2 id="5-what-to-actually-do">5. What to actually do</h2>
+<p>Combining all four sections, only the following are actionable — each with its price attached:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Purpose</th><th>Method</th><th>Cost you must accept</th></tr></thead><tbody><tr><td>Core / long-term</td><td>Equal-weight diversified holdings plus fixed-cadence DCA, no single-name hard stop</td><td>Median ≈ market; returns depend on a few winners; tolerate −30% class swings</td></tr><tr><td>Dip adding</td><td>0.80 / 0.72 tiers with volatility-adaptive stops, half-sized first entry</td><td>Stop hit rate remains 40%–58%; stops inevitably trim part of the right tail</td></tr><tr><td>Right-side probe</td><td>Enter only when all four conditions hold, first entry ≤1.5%, exit unconditionally below platform</td><td>Win rate only 24%–44%; payoff-driven; unsuitable for a core position</td></tr><tr><td>Monitoring list</td><td>Treat strictly as a position radar and stop-loss execution sheet, not a stock-picking ranking</td><td>Give up the illusion of knowing which name is best to buy today</td></tr></tbody></table>
+<p><strong>The expectation to abandon is “a playbook that wins 70% of the time and supports heavy sizing.”</strong> The only two candidates above 70% in this study were deep-dip no-stop in 2025 (which collapsed to 42.7% in 2026) and low-vol Top 20 (no significant excess). Neither is a free lunch.</p>
+<p>Section 3 concluded that the root cause is a fat-tailed pool whose winners cannot be identified ex ante. This section completes the picture: <strong>since winners cannot be identified, all you can do is control the cost of each mistake and stay in the game — rather than keep hunting for a win-rate switch that does not exist.</strong></p>
+<hr>
+<p><strong>Methodology appendix</strong>: scripts in <code>/Users/hangkai/WorkBuddy/Claw/_bt/</code>: <code>playbook_test.py</code> (four-playbook comparison) and <code>playbook_robust.py</code> (by-year / by-market-state / drawdown cost / portfolio layer), output <code>playbook_results.json</code>. Data: 144 A-share stocks × 701 forward-adjusted daily bars (2024-01-31 to 2026-12-24, local cache sourced from Tencent ifzq), next-day open entry, no look-ahead.</p>
+<blockquote>
+<p><strong>Disclaimer</strong>: WorkBuddy AI is not a registered investment adviser or broker-dealer. This content is generated by AI for general informational purposes only and is not investment, financial, tax, or legal advice, or a recommendation or offer to buy or sell any security. You should not rely on AI output as the sole basis for any decision or action. Before acting or refraining from acting on any AI output, you must independently verify its accuracy and consult an appropriately qualified and licensed professional in the relevant jurisdiction, including where applicable a lawyer, accountant, tax professional, licensed financial adviser, or other qualified specialist. AI output may contain errors and relies on third-party data that may be incomplete or delayed. Investing involves risk, including loss of principal, and past performance does not guarantee future results. Consult a licensed professional before making investment decisions. See our <a href="https://www.workbuddy.ai/document/term">Terms of Use</a> and <a href="https://www.tencentcloud.com/zh/document/product/301/74049">AI Service Terms</a>.</p>
+</blockquote> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：实盘踩坑手记（共 2 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/en/blog/p3-no-alpha-anywhere">Field Notes (3): I Tried 14 Signals. None of Them Worked.</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/en/blog/p4-playbook-winrate">Field Notes (4): I Searched for the Highest Win-Rate Playbook. It Only Worked in 2025.</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="en" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 Market Notes · Hosted on GitHub Pages</footer> </body></html>

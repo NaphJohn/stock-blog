@@ -1,0 +1,575 @@
+<!DOCTYPE html><html lang="zh" style="--bg-url:url('/stock-blog/24solar-bg.png')"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><script src="/stock-blog/paywall.js"></script><script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script><title>实盘踩坑手记（四）：我找了胜率最高的玩法，结果它只在 2025 年有效 · 股市笔记</title><meta name="description" content="把四种可执行玩法放上同一张回测桌：分档回落买、右侧突破四条件、全池等权、低波 Top20。表面胜率最高 66.7%，拆到 2026 年只剩 42.7%；所谓高胜率其实是 2025 年单边上涨的 beta。附止损截断右尾与组合层验证。"><link rel="stylesheet" href="/stock-blog/_astro/K01.yT-WO5ps.css">
+<style>.series-nav{margin:36px 0 8px;border:1px solid var(--border);border-radius:12px;padding:18px 20px;background:var(--code-bg)}.series-nav h2{font-size:17px;margin:0 0 12px}.series-list{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.series-list li{font-size:13.5px;display:flex;align-items:center;gap:6px}.series-list li.cur a{color:var(--accent);font-weight:700}.series-list a{color:var(--fg);text-decoration:none;line-height:1.5}.series-list a:hover{text-decoration:underline}.series-list .sf{font-size:11px;padding:0 6px;border-radius:999px;flex-shrink:0}.series-list .sf.free{background:#1565c01a;color:var(--accent)}.series-list .sf.paid{background:#d630311f;color:#d63031}.prev-next{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}.prev-next .pn{font-size:13.5px;color:var(--accent);text-decoration:none;flex:1;min-width:0}.prev-next .pn.next{text-align:right}.prev-next .pn.empty{flex:1}.prev-next .pn:hover{text-decoration:underline}@media(max-width:560px){.series-list{grid-template-columns:1fr}}body:before{content:"";position:fixed;inset:0;background-image:var(--bg-url);background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.13;z-index:-1;pointer-events:none;transition:opacity .25s ease}:root[data-theme=dark] body:before{opacity:.08}
+</style></head> <body> <header class="site-header"> <a href="/stock-blog/" class="brand">股市笔记</a> <nav> <a href="/stock-blog/">实盘踩坑手记</a> <span class="lang-switch"> <span class="cur">中文</span><span class="sep">/</span><a href="/stock-blog/en/blog/p4-playbook-winrate">English</a> </span> <a href="https://github.com/NaphJohn/stock-blog" class="gh-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库"> <svg class="gh-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.012 7.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg> <span class="gh-text">GitHub</span> </a> <button id="bookmark-toggle" class="header-btn" type="button" aria-label="书签" title="书签">🔖</button> <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换日间/夜间模式">🌙</button> </nav> </header> <div id="bookmarks-panel" class="bookmarks-panel" hidden> <div class="bookmarks-head"> <strong>书签</strong> <button id="bookmarks-close" type="button" aria-label="关闭">×</button> </div> <ul id="bookmarks-list" class="bookmarks-list"></ul> <p id="bookmarks-empty" class="bookmarks-empty">暂无书签，在文章页点击「收藏」按钮即可添加。</p> </div> <div id="hl-toolbar" class="hl-toolbar" hidden> <button data-type="highlight" type="button" title="高亮">🖍️ 高亮</button> <button data-type="underline" type="button" title="下划线">➖ 下划线</button> <button data-type="clear" type="button" title="清除本页标记">❌ 清除</button> </div> <script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    function sync() {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+      syncGiscus(t);
+    }
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+
+  // 书签面板
+  (function () {
+    var toggle = document.getElementById('bookmark-toggle');
+    var panel = document.getElementById('bookmarks-panel');
+    var close = document.getElementById('bookmarks-close');
+    var list = document.getElementById('bookmarks-list');
+    var empty = document.getElementById('bookmarks-empty');
+    if (!toggle || !panel) return;
+
+    function getBookmarks() {
+      try { return JSON.parse(localStorage.getItem('blog-bookmarks') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveBookmarks(arr) {
+      try { localStorage.setItem('blog-bookmarks', JSON.stringify(arr)); } catch (e) {}
+    }
+    function render() {
+      var bm = getBookmarks();
+      list.innerHTML = '';
+      if (!bm.length) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      list.style.display = 'block';
+      bm.forEach(function (b) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = b.url;
+        a.textContent = b.title || b.url;
+        a.title = b.title || b.url;
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '删除';
+        del.title = '删除书签';
+        del.addEventListener('click', function () {
+          saveBookmarks(getBookmarks().filter(function (x) { return x.url !== b.url; }));
+          render();
+        });
+        li.appendChild(a);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+    function open() { panel.hidden = false; render(); }
+    function closeFn() { panel.hidden = true; }
+    toggle.addEventListener('click', function () { panel.hidden ? open() : closeFn(); });
+    close && close.addEventListener('click', closeFn);
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) closeFn();
+    });
+    window.__renderBookmarks = render;
+  })();
+
+  function syncGiscus(theme) {
+    var iframe = document.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme: theme === 'dark' ? 'dark' : 'light' } } }, 'https://giscus.app');
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      syncGiscus(document.documentElement.getAttribute('data-theme'));
+    }, 1200);
+  });
+</script>  <main> <span class="series-tag">系列：实盘踩坑手记</span> <h1>实盘踩坑手记（四）：我找了胜率最高的玩法，结果它只在 2025 年有效</h1> <time datetime="2026-12-25">2026年12月25日</time> <div id="post-wrap" data-free="1" style="position:relative"> <article class="prose" id="post-content"> <blockquote>
+<p>本节为《实盘踩坑手记》第 4 节（免费）。前三节我证明了「挑不出赢家」。这一节换一个更务实的问题：既然挑不出个股，<strong>能不能换一种玩法，让胜率本身变高？</strong></p>
+</blockquote>
+<p><strong>结论先行</strong>：我把四种能直接执行的玩法放到同一份数据上回测，答案是 <strong>没有稳定高胜率的玩法</strong>。</p>
+<ul>
+<li>表面胜率最高的是「深跌分档回落买 + 不设止损 + 持有 120 日」：全样本 <strong>66.7%</strong>，均值 <strong>+30.63%</strong>。但拆到 2026 年只剩 <strong>42.7%</strong>、均值 <strong>+5.03%</strong>——2025 年一段是 <strong>81.7% / +46.70%</strong>。<strong>高胜率全靠 2025 年的 beta。</strong></li>
+<li>我自己 2026-11-11 定下的「右侧突破四条件」，实测 H20 胜率 <strong>44.1%</strong>、H60 <strong>30.2%</strong>、H120 <strong>24.4%</strong>，止损触发率 46.6%<del>73.5%。它<strong>不是高胜率打法</strong>，靠的是盈亏比（2.75</del>8.17）。</li>
+<li>全池等权每 20 日窗口胜率 <strong>63.6%</strong>、相对沪深300 超额胜率 <strong>72.7%</strong>（t=3.75），但这是分散吃重尾，不是选股能力；低波 Top20 窗口胜率 <strong>72.7%</strong>，超额 t 只有 <strong>1.08</strong>，高胜率来自 beta。</li>
+<li>把「回落买」做成真正可执行的组合（每 20 日开一批、等权持有 120 日），周度浮盈变动胜率 <strong>48.3%</strong>、均值 <strong>−0.31%</strong>。<strong>单笔统计好看，组合层不赚钱。</strong></li>
+</ul>
+<h2 id="0-这次的口径">0. 这次的口径</h2>
+<p>与第 2、3 节完全对齐，方便直接对比：</p>
+<ul>
+<li>数据：<code>/tmp/bt_kline_cache/</code> 前复权日K，<strong>144 只 A 股个股</strong>（剔除 ETF、国债逆回购与指数），<strong>701 个交易日</strong>（2024-01-31 ~ 2026-12-24，来源：本地缓存，抓取自腾讯 ifzq 前复权接口）</li>
+<li>无前视：信号日 d 只用 d 及之前的数据；<strong>次日开盘 O[d+1] 成交</strong>，持有 H 日后收盘卖出</li>
+<li>带止损则逐日检查最低价，触及即以止损价离场（保守假设，不考虑盘中反抽）</li>
+<li>胜率 = 正收益笔数 / 总笔数；盈亏比 = 平均盈利 / 平均亏损绝对值；同一标的同一档位 60 日内只算一次，避免连续霸榜虚增样本</li>
+</ul>
+<p><strong>一个必须先说清的边界</strong>：因为需要 252 日滚动高点，最早信号落在 2025 年初，所以有效样本只覆盖 <strong>2025–2026 两段</strong>，且监控池本身是长期围绕科技/机器人主线维护的，存在选择偏差。下面所有数字都在这个边界内成立。</p>
+<h2 id="1-玩法-a52-周高分档回落买085--080--072">1. 玩法 A：52 周高分档回落买（0.85 / 0.80 / 0.72）</h2>
+<p>这是我邮件里「0.85 观察线 + 0.80/0.72/0.65 分档执行」的真实出处。以前只测过<strong>带固定 −7% 止损</strong>的版本，这次把「不设止损」和「波动率自适应止损」并排测。</p>
+<p>数据来源：本地回测脚本 <code>_bt/playbook_test.py</code>，前复权日K，2024-01-31 ~ 2026-12-24。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>玩法</th><th>持有</th><th>不设止损：均值 / 胜率</th><th>自适应止损：均值 / 胜率</th><th>止损触发率</th></tr></thead><tbody><tr><td>0.85H 触发</td><td>20日</td><td>+3.63% / 52.0%</td><td>+2.93% / 48.8%</td><td>25.5%</td></tr><tr><td>0.85H 触发</td><td>60日</td><td>+12.17% / 54.3%</td><td>+8.56% / 39.4%</td><td>54.3%</td></tr><tr><td>0.85H 触发</td><td>120日</td><td>+26.44% / 60.9%</td><td>+14.49% / 34.1%</td><td>63.2%</td></tr><tr><td>0.80H 触发</td><td>60日</td><td>+15.94% / 58.7%</td><td>+11.22% / 43.4%</td><td>46.7%</td></tr><tr><td>0.80H 触发</td><td>120日</td><td><strong>+31.09% / 62.2%</strong></td><td>+20.59% / 37.0%</td><td>58.2%</td></tr><tr><td>0.72H 触发</td><td>20日</td><td>+5.22% / 63.3%</td><td>+4.61% / 60.3%</td><td>21.0%</td></tr><tr><td>0.72H 触发</td><td>120日</td><td><strong>+30.63% / 66.7%</strong></td><td>+23.37% / 44.2%</td><td>53.2%</td></tr></tbody></table>
+<p><strong>第一眼的反直觉结论</strong>：第 2 节里「TOP 榜单胜率 20%、均值 −2.53%」，和这里的「0.85H 不设止损 60 日胜率 54.3%、均值 +12.17%」并不矛盾。差别只有一个变量——<strong>止损把重尾的右尾砍掉了</strong>。0.85H 买入后 120 日内有 63.2% 会先跌破自适应止损，但扛过去的那部分贡献了绝大部分收益。</p>
+<p>这不是在说「别设止损」。看下一节。</p>
+<h2 id="2-稳健性拆解高胜率是怎么来的">2. 稳健性拆解：高胜率是怎么来的</h2>
+<p>数据来源：<code>_bt/playbook_robust.py</code>，同口径，持有 120 日、不设止损。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>子样本</th><th>0.80H 均值 / 胜率</th><th>0.72H 均值 / 胜率</th></tr></thead><tbody><tr><td>2025 年</td><td>+45.40% / 75.4%</td><td>+46.70% / 81.7%</td></tr><tr><td>2026 年</td><td>+7.55% / 40.4%</td><td>+5.03% / 42.7%</td></tr><tr><td>沪深300 同期上涨</td><td>+42.16% / 73.1%</td><td>+45.67% / 77.2%</td></tr><tr><td>沪深300 同期下跌</td><td>+8.87% / 40.3%</td><td>−0.49% / 44.8%</td></tr></tbody></table>
+<p><strong>所谓 66.7% 的高胜率，几乎全部来自 2025 年那一段上涨。</strong> 到了 2026 年，胜率退回掷硬币附近，中位数已经是负的（0.80H 为 −7.03%、0.72H 为 −6.50%）。</p>
+<p><strong>不设止损的代价也摆在明处</strong>（0.80H / 0.72H 持有 120 日）：期间最大回撤中位数 <strong>−26.2% / −26.6%</strong>，42.1% / 40.1% 的笔数曾回撤超过 −30%，8.6% / 6.0% 超过 −50%。对把回撤控制放在第一位的人来说，这不是可以裸奔接受的分布。</p>
+<p><strong>更致命的是组合层</strong>：把「0.80H 触发、等权持有 120 日、每 20 日开一批」按真实重叠仓位做成组合，逐周浮盈变动的胜率只有 <strong>48.3%</strong>、均值 <strong>−0.31%</strong>。单笔统计里的「+31%」在组合里兑现不出来——因为深跌会把仓位持续占满，而真正涨起来的那只常常还没到买入档位。</p>
+<h2 id="3-玩法-b右侧突破四条件我自己定的纪律">3. 玩法 B：右侧突破四条件（我自己定的纪律）</h2>
+<p>2026-11-11 我把「不追阳线」的绝对禁令改成了带条件的右侧交易：① 带量破位（量 > 5 日均量 1.2× 且突破 20 日平台高）② 5 日内缩量回踩不破突破日低点 ③ 止损放平台下沿 ④ 首仓减半。这套规则的<strong>胜率</strong>从来没测过。</p>
+<p>口径：回踩日次日开盘进场，止损 = max(平台下沿, 突破日低点×0.98)，止损幅度限制 2%~15%，共 <strong>1035 笔</strong>。数据来源：<code>_bt/playbook_test.py</code>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>持有</th><th>均值</th><th>中位数</th><th>胜率</th><th>盈亏比</th><th>止损触发率</th></tr></thead><tbody><tr><td>20日</td><td>+3.66%</td><td>−2.37%</td><td><strong>44.1%</strong></td><td>2.75</td><td>46.6%</td></tr><tr><td>60日</td><td>+4.56%</td><td>−4.28%</td><td><strong>30.2%</strong></td><td>4.78</td><td>65.9%</td></tr><tr><td>120日</td><td>+7.78%</td><td>−4.63%</td><td><strong>24.4%</strong></td><td>8.17</td><td>73.5%</td></tr></tbody></table>
+<p><strong>期望为正，但胜率很低，而且中位数全程为负。</strong> 这是典型的「靠少数大趋势票吃饭」：近一半的单子会被止损打掉，留下来的大赢家把均值拉正。</p>
+<p>所以这条纪律的正确定位是<strong>低胜率、高盈亏比的试探仓打法</strong>，不是「突破就该赢」。它和前面三节并不冲突：截面排序挑不出赢家，但<strong>带止损的右侧格式至少把单笔最大亏损锁住了</strong>，代价是胜率。用户规定「首仓 ≤1.5%、破位无条件走」，恰好是这套分布能成立的前提——一旦变成重仓或扛单，它就从正期望变成灾难。</p>
+<h2 id="4-玩法-c--d全池等权与低波-top20">4. 玩法 C / D：全池等权与低波 Top20</h2>
+<p>不挑个股，只按固定节奏调仓，每 20 个交易日一个不重叠窗口，共 22 个窗口。数据来源：<code>_bt/playbook_test.py</code>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>玩法</th><th>组合均值</th><th>窗口胜率</th><th>沪深300 均值 / 胜率</th><th>超额</th><th>超额 t</th><th>超额胜率</th></tr></thead><tbody><tr><td>C 全池等权</td><td>+1.96%</td><td>63.6%</td><td>+0.12% / 50.0%</td><td>+1.84%</td><td><strong>3.75</strong></td><td>72.7%</td></tr><tr><td>D 低波 Top20</td><td>+1.39%</td><td><strong>72.7%</strong></td><td>+0.12% / 50.0%</td><td>+1.28%</td><td>1.08</td><td>50.0%</td></tr></tbody></table>
+<p>这张表把「高胜率」和「有超额」彻底分开了：</p>
+<ul>
+<li><strong>低波 Top20 胜率最高（72.7%）</strong>，但相对基准的超额胜率只有 50%、t=1.08——它只是「涨的时候跟着涨、跌的时候少跌一点」，拿到的是 beta 稳定性，不是 alpha。</li>
+<li><strong>全池等权超额最扎实（t=3.75）</strong>，但回顾第 3 节：全池等权 +2.58% 的同时，<strong>中位数超额只有 +0.02%</strong>。它胜在「不漏掉那 1–3 只极端牛股」，而不是「大部分票都跑赢」。</li>
+</ul>
+<h2 id="5-那到底该怎么玩">5. 那到底该怎么玩</h2>
+<p>把四节连起来，能落地的只有这几条，而且每条都写清楚代价：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>目的</th><th>做法</th><th>必须接受的代价</th></tr></thead><tbody><tr><td>主仓 / 长期</td><td>等权分散持有 + 固定节奏定投，不设单票硬止损</td><td>中位数 ≈ 市场，收益靠少数牛股；扛 −30% 级波动</td></tr><tr><td>回落加仓</td><td>0.80 / 0.72 分档，配波动率自适应止损，首仓减半</td><td>止损率仍 40%~58%；止损必然砍掉一部分右尾</td></tr><tr><td>右侧试探</td><td>四条件全满足才进，首仓 ≤1.5%，破平台下沿无条件走</td><td>胜率仅 24%~44%，靠盈亏比；不适合重仓</td></tr><tr><td>监控清单</td><td>只当「位置雷达 + 止损执行表」，不当选股榜单</td><td>放弃「今天买哪只最赚」的幻觉</td></tr></tbody></table>
+<p><strong>最该放弃的念头，是「找到一个胜率 70% 且能重仓的玩法」。</strong> 这轮检验里胜率 70%+ 的只有两个：2025 年的深跌不止损（2026 年就塌回 42.7%）和低波 Top20（超额不显著）。它们都不是免费午餐。</p>
+<p>第 3 节我说「病根是重尾，事前认不出赢家」。这一节补完最后一块拼图：<strong>既然认不出赢家，能做的就只有控制每次认错的代价，并保证自己一直在场——而不是继续找那个不存在的胜率开关。</strong></p>
+<hr>
+<p><strong>方法论附录</strong>：本节脚本在 <code>/Users/hangkai/WorkBuddy/Claw/_bt/</code>：<code>playbook_test.py</code>（四种玩法横评）、<code>playbook_robust.py</code>（分年 / 分市场状态 / 回撤代价 / 组合层），结果 <code>playbook_results.json</code>。数据为 144 只 A 股个股 × 701 根前复权日K（2024-01-31 ~ 2026-12-24，本地缓存源自腾讯 ifzq 前复权接口），次日开盘成交、无前视。</p>
+<blockquote>
+<p><strong>免责声明</strong>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</p>
+</blockquote> </article> <div class="paywall-veil" id="paywall-veil" hidden> <h3>☕️ 请作者喝咖啡</h3> <p>后续章节欢迎请作者喝杯咖啡（最低 ¥1），输入作者私发的解锁码即可解锁本专栏全部内容。</p> <button class="pbtn" id="veil-btn" type="button">打赏解锁</button> </div> </div> <section class="engage"> <div class="engage-actions"> <button id="like-btn" class="like-btn" type="button" aria-pressed="false"> <span class="like-ico">👍</span> <span class="like-label">点赞</span> <span id="like-count" class="like-count">0</span> </button> <button id="bookmark-btn" class="bookmark-btn" type="button" aria-pressed="false"> <span class="bookmark-ico">🔖</span> <span id="bookmark-label" class="bookmark-label">收藏</span> </button> </div> <p class="engage-tip">觉得有用？欢迎点赞、收藏，或请我喝杯咖啡 ☕</p> <div class="reward"> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/alipay.png" alt="支付宝收款码" loading="lazy"> </div> <p>支付宝</p> </div> <div class="reward-col"> <div class="reward-qr"> <img src="/stock-blog/reward/wechat.png" alt="微信收款码" loading="lazy"> </div> <p>微信</p> </div> </div> </section> <section class="series-nav" aria-label="系列导航"> <h2>📚 本系列：实盘踩坑手记（共 4 篇）</h2> <ul class="series-list"> <li class> <a href="/stock-blog/blog/p1-pitfalls">实盘踩坑手记（一）：那些被写进纪律里的教训</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p2-backtest-audit">实盘踩坑手记（二）：我把自己的选股榜单回测了一遍，它跑输随机抽样</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p3-no-alpha-anywhere">实盘踩坑手记（三）：我换了 14 个信号，没有一个能用</a> <span class="sf free">免费</span> </li><li class> <a href="/stock-blog/blog/p4-playbook-winrate">实盘踩坑手记（四）：我找了胜率最高的玩法，结果它只在 2025 年有效</a> <span class="sf free">免费</span> </li> </ul> <nav class="prev-next"> <span class="pn empty"></span> <span class="pn empty"></span> </nav> </section> <section class="comments" aria-label="评论"> <h2 id="comments">💬 留言</h2> <div class="giscus-hint">
+评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 驱动（基于 GitHub Discussions）。
+          当前仓库 <code>NaphJohn/stock-blog</code> 尚未启用 Discussions 或未安装 Giscus App：请在 GitHub 仓库 Settings → General → Features 勾选 Discussions，并到 github.com/apps/giscus 安装本仓库后刷新，评论区即自动显示。
+</div> <div class="giscus"></div> <script src="https://giscus.app/client.js" data-repo="NaphJohn/stock-blog" data-repo-id="R_PLACEHOLDER_REPO_ID" data-category="Announcements" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async>
+        </script> <script>
+          // Giscus 成功加载后，自动隐藏配置提示框
+          (function () {
+            var hint = document.querySelector('.giscus-hint');
+            if (!hint) return;
+            var tries = 0;
+            var iv = setInterval(function () {
+              tries++;
+              if (document.querySelector('iframe.giscus-frame')) {
+                hint.style.display = 'none';
+                clearInterval(iv);
+              } else if (tries > 40) {
+                clearInterval(iv); // 约 20s 仍未加载，说明配置缺失，保留提示
+              }
+            }, 500);
+          })();
+        </script> </section> </main> <script>
+      // 点赞
+      (function () {
+        var btn = document.getElementById('like-btn');
+        if (!btn) return;
+        var cnt = document.getElementById('like-count');
+        var key = 'like:' + location.pathname;
+        function read() { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } }
+        function render() {
+          var liked = read();
+          btn.classList.toggle('liked', liked);
+          btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+          cnt.textContent = liked ? '1' : '0';
+        }
+        render();
+        btn.addEventListener('click', function () {
+          var liked = !read();
+          try { localStorage.setItem(key, liked ? '1' : '0'); } catch (e) {}
+          render();
+          if (liked) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+        });
+      })();
+
+      // 收藏 / 书签
+      (function () {
+        var btn = document.getElementById('bookmark-btn');
+        if (!btn) return;
+        var label = document.getElementById('bookmark-label');
+        var key = 'blog-bookmarks';
+        var url = location.pathname;
+        function get() {
+          try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+          catch (e) { return []; }
+        }
+        function isSaved() { return get().some(function (b) { return b.url === url; }); }
+        function render() {
+          var saved = isSaved();
+          btn.classList.toggle('saved', saved);
+          btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+          if (label) label.textContent = saved ? '已收藏' : '收藏';
+          if (window.__renderBookmarks) window.__renderBookmarks();
+        }
+        btn.addEventListener('click', function () {
+          var list = get();
+          if (isSaved()) {
+            list = list.filter(function (b) { return b.url !== url; });
+          } else {
+            var h1 = document.querySelector('h1');
+            var title = h1 ? h1.textContent.trim() : document.title;
+            list.unshift({ url: url, title: title, lang: document.documentElement.lang || 'zh', added: Date.now() });
+          }
+          try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+          render();
+        });
+        render();
+      })();
+
+      // 划线 / 下划线 / 清除高亮
+      (function () {
+        var article = document.getElementById('post-content');
+        if (!article) return;
+        var toolbar = document.getElementById('hl-toolbar');
+        var storageKey = 'blog-highlights:' + location.pathname;
+        var pendingRange = null;
+
+        function getSaved() {
+          try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+          catch (e) { return []; }
+        }
+        function save(list) {
+          try { localStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function showToolbar(x, y) {
+          toolbar.hidden = false;
+          toolbar.style.left = x + 'px';
+          toolbar.style.top = Math.max(8, y - 8) + 'px';
+        }
+        function hideToolbar() {
+          toolbar.hidden = true;
+          pendingRange = null;
+        }
+
+        function getTextNodes(root) {
+          var nodes = [];
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+          var n;
+          while ((n = walker.nextNode())) {
+            if (n.textContent.trim()) nodes.push(n);
+          }
+          return nodes;
+        }
+
+        function wrapNode(node, start, end, type) {
+          var text = node.textContent;
+          var before = text.slice(0, start);
+          var target = text.slice(start, end);
+          var after = text.slice(end);
+          var el = document.createElement(type === 'highlight' ? 'mark' : 'span');
+          el.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+          el.textContent = target;
+          var frag = document.createDocumentFragment();
+          if (before) frag.appendChild(document.createTextNode(before));
+          frag.appendChild(el);
+          if (after) frag.appendChild(document.createTextNode(after));
+          node.parentNode.replaceChild(frag, node);
+          return el;
+        }
+
+        function applyHighlight(range, type) {
+          var text = range.toString().trim();
+          if (!text) return;
+          var sc = range.startContainer, so = range.startOffset;
+          var ec = range.endContainer, eo = range.endOffset;
+          if (sc === ec && sc.nodeType === 3) {
+            wrapNode(sc, so, eo, type);
+          } else {
+            var wrapper = document.createElement(type === 'highlight' ? 'mark' : 'span');
+            wrapper.className = type === 'highlight' ? 'user-hl' : 'user-ul';
+            try { wrapper.appendChild(range.extractContents()); }
+            catch (e) { return; }
+            range.insertNode(wrapper);
+          }
+          save(getSaved().concat({ text: text, type: type, created: Date.now() }));
+        }
+
+        function clearAll() {
+          article.querySelectorAll('.user-hl, .user-ul').forEach(function (el) {
+            var parent = el.parentNode;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+          });
+          save([]);
+        }
+
+        function restore() {
+          var saved = getSaved();
+          if (!saved.length) return;
+          saved.forEach(function (item) {
+            var text = item.text;
+            var type = item.type;
+            var nodes = getTextNodes(article);
+            for (var i = 0; i < nodes.length; i++) {
+              var node = nodes[i];
+              var idx = node.textContent.indexOf(text);
+              if (idx >= 0) {
+                wrapNode(node, idx, idx + text.length, type);
+                break;
+              }
+            }
+          });
+        }
+
+        document.addEventListener('mouseup', function (e) {
+          // 忽略在工具栏上的点击
+          if (toolbar.contains(e.target)) return;
+          setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel.rangeCount || sel.isCollapsed) { hideToolbar(); return; }
+            var range = sel.getRangeAt(0);
+            var container = range.commonAncestorContainer;
+            if (container.nodeType === 3) container = container.parentElement;
+            if (!container.closest('article.prose')) { hideToolbar(); return; }
+            pendingRange = range.cloneRange();
+            var rect = range.getBoundingClientRect();
+            showToolbar(rect.left + rect.width / 2 + window.scrollX, rect.top + window.scrollY);
+          }, 10);
+        });
+
+        toolbar.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var type = btn.getAttribute('data-type');
+          if (type === 'clear') {
+            clearAll();
+            hideToolbar();
+            window.getSelection().removeAllRanges();
+            return;
+          }
+          if (!pendingRange) return;
+          applyHighlight(pendingRange, type);
+          hideToolbar();
+          window.getSelection().removeAllRanges();
+        });
+
+        restore();
+      })();
+    </script> <script>
+      // 付费章节遮罩：未解锁则模糊正文 + 显示打赏解锁层
+      (function () {
+        var wrap = document.getElementById('post-wrap');
+        if (!wrap) return;
+        if (wrap.getAttribute('data-free') === '1') return;
+        if (!window.MingLiPay) return;
+        if (MingLiPay.isChapterUnlocked()) return;
+        var veil = document.getElementById('paywall-veil');
+        wrap.classList.add('article-lock');
+        if (veil) veil.hidden = false;
+        var btn = document.getElementById('veil-btn');
+        if (btn) btn.addEventListener('click', function () {
+          MingLiPay.showTipModal({
+            title: '请作者喝咖啡 ☕️',
+            desc: '请作者喝杯咖啡后（最低 ¥1），输入作者私发的解锁码，即可解锁本专栏全部内容；作者本人免付费。',
+            unlockCode: btoa('gushi2026ch')
+          }, function () {
+            wrap.classList.remove('article-lock');
+            if (veil) veil.hidden = true;
+          });
+        });
+      })();
+    </script>  <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer> </body></html>
