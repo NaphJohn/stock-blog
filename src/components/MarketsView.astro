@@ -1,9 +1,12 @@
 ---
-import SiteHeader from '../components/SiteHeader.astro';
-import data from '../data/market_daily.json';
+import SiteHeader from './SiteHeader.astro';
 
-const base = import.meta.env.BASE_URL;
-const d: any = data;
+const { d, dates, activeDate, base } = Astro.props as {
+  d: any;
+  dates: { date: string; href: string; latest: boolean }[];
+  activeDate: string;
+  base: string;
+};
 const a = d.a_share || {};
 const markets = d.markets || [];
 const breadth = a.breadth || {};
@@ -13,7 +16,6 @@ const fmtPct = (v: number | null | undefined) => (v == null ? '—' : `${v >= 0 
 const fmtPrice = (v: number | null | undefined) => (v == null ? '—' : v.toLocaleString('zh-CN', {
   minimumFractionDigits: 2, maximumFractionDigits: 2,
 }));
-const fmtAmt = (v: number | null | undefined) => (v == null ? '—' : `${v.toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 亿元`);
 const cls = (v: number | null | undefined) => (v == null || v === 0 ? 'flat' : v > 0 ? 'up' : 'down');
 const stCls = (s: string) => (s === '交易中' ? 'live' : s === '休市' ? 'closed' : 'idle');
 
@@ -33,6 +35,9 @@ const chips = [
 ];
 const sources = d.sources || [];
 const meth = d.methodology || {};
+const isArchive = dates.length > 0 && activeDate !== dates[0].date;
+const latestHref = base + 'markets/';
+const pageTitle = (isArchive ? `${activeDate} 收盘 · ` : '') + '全球市场速览 · 每日收盘 · 一键搜索 · 股市笔记';
 ---
 
 <!doctype html>
@@ -52,8 +57,8 @@ const meth = d.methodology || {};
         } catch (e) {}
       })();
     </script>
-    <title>全球市场速览 · 每日收盘 · 一键搜索 · 股市笔记</title>
-    <meta name="description" content="A股、港股、美股、日本、韩国、泰国等全球主要指数每日收盘速览：涨跌幅、成交额、A股宽度与行业强弱，支持一键搜索。" />
+    <title>{pageTitle}</title>
+    <meta name="description" content="A股、港股、美股、日本、韩国、泰国等全球主要指数每日收盘速览：涨跌幅、成交额、A股宽度与行业强弱，支持按日期回看与一键搜索。" />
   </head>
   <body>
     <SiteHeader lang="zh" />
@@ -64,7 +69,22 @@ const meth = d.methodology || {};
         一张表看清 <b>A股 / 港股 / 美股 / 日本 / 韩国 / 泰国</b> 及亚太欧洲主要指数，附 A 股全市场成交额、个股涨跌中位数与一级行业强弱。
         输入名称或代码即可<b>一键搜索</b>；点每行「↗」直达东财行情检索。
       </p>
+
+      <!-- 日期归档切换 -->
+      <div class="date-bar" id="date-bar">
+        <span class="date-label">📅 收盘日期</span>
+        <div class="date-scroll">
+          {dates.map((x) => (
+            <a class={`date-chip${x.date === activeDate ? ' on' : ''}`} href={x.href} data-date={x.date}>
+              {x.date}{x.latest && <em>最新</em>}
+            </a>
+          ))}
+        </div>
+      </div>
+      {isArchive && <p class="archive-note">🕒 历史快照 · 当前为 {activeDate} 收盘定格数据（生成于 {d.generated_at}），<a href={latestHref}>点此返回最新 →</a></p>}
+
       <p class="stamp">
+        <span>📅 数据日期 <b>{d.trade_date}</b></span>
         <span>🕒 快照生成 <b>{d.generated_at}</b></span>
         <span>红涨绿跌 · 有效指数 <b>{liveCount}/{totalIndices}</b></span>
         <span>数据：{sources.map((s: any, i: number) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.name}</a></>)}</span>
@@ -211,11 +231,11 @@ const meth = d.methodology || {};
       <section class="about">
         <h2>📐 口径与边界</h2>
         <ul>
-          <li><b>颜色</b>：红涨绿跌（A 股习惯）。各市场跨时区收盘时点不同，表中「更新（北京）」为行情接口返回的最新时间戳，<b>美股在北京白天显示的是前一交易日收盘</b>。</li>
+          <li><b>颜色与日期</b>：红涨绿跌（A 股习惯）。顶部「收盘日期」可切换回看每日归档快照，也支持 <code>?date=YYYY-MM-DD</code> 直达；各市场跨时区收盘时点不同，表中「更新（北京）」为行情接口时间戳，<b>美股在北京白天显示的是前一交易日收盘</b>。</li>
           <li><b>A 股成交额 / 中位数</b>：{meth.a_turnover}；{meth.a_median}。与「A 股收盘速报」同口径，不含北交所。</li>
           <li><b>板块口径</b>：{meth.sectors}。与 Wind 一级行业分类体系不同，名称与数值会有差异。</li>
           <li><b>微盘股</b>：{meth.micro_cap}。</li>
-          <li><b>刷新频率</b>：{meth.snapshot}。交易日 20:30 随「每日市场情报」自动重建并推送上线；中途手动刷新会更新快照时间。</li>
+          <li><b>刷新频率</b>：{meth.snapshot}。交易日 20:30 随「每日市场情报」自动重建并推送上线，同时按日期归档保留历史快照。</li>
           <li><b>一键搜索</b>：顶部搜索框即时过滤全站 {totalIndices} 项指数（支持名称 / 代码 / 英文 / 市场），按 <kbd>Enter</kbd> 或点「东财搜 / 雪球搜」可直达外部行情检索；每行「↗」直接检索该指数。</li>
         </ul>
       </section>
@@ -236,6 +256,18 @@ const meth = d.methodology || {};
       .small { font-size: 12px; }
       .stamp { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; margin: 0 0 18px; }
       .stamp b { color: var(--fg); font-weight: 600; }
+
+      /* 日期归档切换 */
+      .date-bar { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; background: var(--bg); }
+      .date-label { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .date-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+      .date-chip { font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--code-bg); color: var(--fg); text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+      .date-chip:hover { border-color: var(--accent); text-decoration: none; }
+      .date-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+      .date-chip em { font-style: normal; font-size: 10px; background: rgba(255,255,255,.25); border-radius: 999px; padding: 0 5px; }
+      .date-chip:not(.on) em { background: var(--bg); color: var(--accent); }
+      .archive-note { font-size: 12.5px; color: #b45309; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 9px; padding: 7px 12px; margin: 0 0 12px; }
+      :root[data-theme="dark"] .archive-note { background: #3a2e0c; color: #fcd34d; }
 
       /* 红涨绿跌 */
       .up { color: #c0392b !important; }
@@ -261,6 +293,7 @@ const meth = d.methodology || {};
       .chip.on span { color: rgba(255,255,255,.8); }
       .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
       kbd { font: inherit; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--code-bg); }
+      .about code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: .9em; }
 
       /* 面板 */
       .panel { border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; background: var(--bg); }
@@ -366,15 +399,34 @@ const meth = d.methodology || {};
         .en { display: none; }
         .toolbar { top: 56px; }
         .ext-btn { padding: 6px 8px; font-size: 11.5px; }
+        .date-bar { align-items: flex-start; flex-direction: column; gap: 6px; }
+        .date-scroll { width: 100%; }
       }
     </style>
 
     <script is:inline>
       (function () {
+        // ?date=YYYY-MM-DD 直达对应归档页
+        try {
+          var u = new URL(window.location.href);
+          var dt = u.searchParams.get('date');
+          var chips = Array.prototype.slice.call(document.querySelectorAll('.date-chip'));
+          var on = document.querySelector('.date-chip.on');
+          var cur = on && on.getAttribute('data-date');
+          if (dt && dt !== cur) {
+            for (var k = 0; k < chips.length; k++) {
+              if (chips[k].getAttribute('data-date') === dt) {
+                window.location.replace(chips[k].href);
+                return;
+              }
+            }
+          }
+        } catch (e) {}
+
         var q = document.getElementById('q');
         var hint = document.getElementById('hint');
         var empty = document.getElementById('empty');
-        var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+        var mChips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
         var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
         var rows = Array.prototype.slice.call(document.querySelectorAll('.idx-row'));
         var state = { m: 'all', q: '' };
@@ -405,9 +457,9 @@ const meth = d.methodology || {};
           hint.textContent = '红涨绿跌 · 当前显示 ' + shown + ' / ' + total + ' 项指数（' + sections + ' 个市场）· 按 / 聚焦搜索，Esc 清空，回车东财搜索';
         }
 
-        chips.forEach(function (b) {
+        mChips.forEach(function (b) {
           b.addEventListener('click', function () {
-            chips.forEach(function (x) { x.classList.remove('on'); });
+            mChips.forEach(function (x) { x.classList.remove('on'); });
             b.classList.add('on');
             state.m = b.dataset.m;
             apply();
