@@ -1,0 +1,437 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import data from '../data/market_daily.json';
+
+const base = import.meta.env.BASE_URL;
+const d: any = data;
+const a = d.a_share || {};
+const markets = d.markets || [];
+const breadth = a.breadth || {};
+const sectors = a.sectors || {};
+
+const fmtPct = (v: number | null | undefined) => (v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`);
+const fmtPrice = (v: number | null | undefined) => (v == null ? '—' : v.toLocaleString('zh-CN', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+}));
+const fmtAmt = (v: number | null | undefined) => (v == null ? '—' : `${v.toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 亿元`);
+const cls = (v: number | null | undefined) => (v == null || v === 0 ? 'flat' : v > 0 ? 'up' : 'down');
+const stCls = (s: string) => (s === '交易中' ? 'live' : s === '休市' ? 'closed' : 'idle');
+
+const keyOf = (prefix: string, i: any) =>
+  `${prefix} ${i.name} ${i.code} ${i.en || ''} ${i.keyword || ''}`.toLowerCase();
+
+const allIndices = [...(a.indices || []), ...markets.flatMap((m: any) => m.indices || [])];
+const totalIndices = allIndices.length;
+const liveCount = allIndices.filter((i: any) => i.pct != null).length;
+const totBreadth = (breadth.up || 0) + (breadth.flat || 0) + (breadth.down || 0);
+const upPct = totBreadth ? ((breadth.up || 0) / totBreadth) * 100 : 0;
+const flatPct = totBreadth ? ((breadth.flat || 0) / totBreadth) * 100 : 0;
+const chips = [
+  { key: 'all', label: '全部', count: totalIndices },
+  { key: 'cn', label: '🇨🇳 A股', count: (a.indices || []).length },
+  ...markets.map((m: any) => ({ key: m.key, label: `${m.flag} ${m.name}`, count: (m.indices || []).length })),
+];
+const sources = d.sources || [];
+const meth = d.methodology || {};
+---
+
+<!doctype html>
+<html lang="zh" style={`--bg-url:url('${base}24solar-bg.png')`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>全球市场速览 · 每日收盘 · 一键搜索 · 股市笔记</title>
+    <meta name="description" content="A股、港股、美股、日本、韩国、泰国等全球主要指数每日收盘速览：涨跌幅、成交额、A股宽度与行业强弱，支持一键搜索。" />
+  </head>
+  <body>
+    <SiteHeader lang="zh" />
+    <main class="mk">
+      <p class="kicker">✦ 每日收盘 · 全球联动 · 一键搜索</p>
+      <h1>🌐 全球市场速览</h1>
+      <p class="sub">
+        一张表看清 <b>A股 / 港股 / 美股 / 日本 / 韩国 / 泰国</b> 及亚太欧洲主要指数，附 A 股全市场成交额、个股涨跌中位数与一级行业强弱。
+        输入名称或代码即可<b>一键搜索</b>；点每行「↗」直达东财行情检索。
+      </p>
+      <p class="stamp">
+        <span>🕒 快照生成 <b>{d.generated_at}</b></span>
+        <span>红涨绿跌 · 有效指数 <b>{liveCount}/{totalIndices}</b></span>
+        <span>数据：{sources.map((s: any, i: number) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.name}</a></>)}</span>
+      </p>
+
+      <!-- 一键搜索工具栏 -->
+      <div class="toolbar" id="toolbar">
+        <div class="search-row">
+          <span class="search-ico">🔍</span>
+          <input id="q" type="search" autocomplete="off"
+            placeholder="一键搜索：指数 / 代码 / 市场，如 恒生、N225、000001、SET、日经" />
+          <button type="button" id="ext-em" class="ext-btn" title="在东方财富全网搜索当前关键词">东财搜 ↗</button>
+          <button type="button" id="ext-xq" class="ext-btn alt" title="在雪球搜索当前关键词">雪球搜 ↗</button>
+        </div>
+        <div class="chips" id="chips">
+          {chips.map((c, idx) => (
+            <button type="button" class={`chip${idx === 0 ? ' on' : ''}`} data-m={c.key}>{c.label}<span>{c.count}</span></button>
+          ))}
+        </div>
+        <p class="hint" id="hint">红涨绿跌 · 按 <kbd>/</kbd> 聚焦搜索，<kbd>Esc</kbd> 清空，回车直达东财搜索</p>
+      </div>
+
+      <!-- A 股收盘速报（对齐截图版式） -->
+      <section class="panel a-panel" data-market="cn" data-name="A股">
+        <div class="sec-head">
+          <div>
+            <span class="sec-tag">🇨🇳 A 股收盘速报</span>
+            <h2>主要指数与市场概览</h2>
+            <p class="sec-sub">{d.trade_date} 收盘 · 成交额按亿元取整 · 数据来源：东方财富 / 大盘云图</p>
+          </div>
+          <span class={`status ${stCls(a.status || '')}`}>{a.status || '—'}</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="idx-table">
+            <thead>
+              <tr><th>指数</th><th>代码</th><th class="num">最新点位</th><th class="num">涨跌幅</th><th class="num">成交额</th><th class="act">一键查</th></tr>
+            </thead>
+            <tbody>
+              {(a.indices || []).map((i: any) => (
+                <tr class="idx-row" data-search={keyOf('cn A股 上证 深证 沪深', i)}>
+                  <td class="nm"><i class={`dot ${cls(i.pct)}`}></i><b>{i.name}</b>{i.code === 'BK1158' && <span class="tag">东财口径</span>}</td>
+                  <td><span class="code">{i.code}</span></td>
+                  <td class="num">{fmtPrice(i.price)}</td>
+                  <td class="num"><span class={`pill ${cls(i.pct)}`}>{fmtPct(i.pct)}</span></td>
+                  <td class="num muted">{i.turnover_yi != null ? `${i.turnover_yi.toLocaleString('zh-CN', { maximumFractionDigits: 0 })} 亿元` : '—'}</td>
+                  <td class="act"><a href={i.search_url} target="_blank" rel="noopener" title={`一键搜索 ${i.name}`}>↗</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat mint">
+            <span class="stat-l">全市场成交额</span>
+            <span class="stat-v">{breadth.turnover_yi != null ? `${breadth.turnover_yi.toLocaleString('zh-CN', { maximumFractionDigits: 0 })}` : '—'} <small>亿元</small></span>
+            <span class="stat-s">沪深A股（不含北交所） · {breadth.count || '—'} 只</span>
+          </div>
+          <div class="stat pink">
+            <span class="stat-l">个股涨跌幅中位数</span>
+            <span class={`stat-v ${cls(breadth.median)}`}>{breadth.median == null ? '—' : `${breadth.median >= 0 ? '+' : ''}${breadth.median.toFixed(2)}`} <small>%</small></span>
+            <span class="stat-s">沪深A股（不含北交所）</span>
+          </div>
+        </div>
+
+        {totBreadth > 0 && (
+          <div class="breadth">
+            <div class="bw-bar">
+              <span class="bw-up" style={`width:${upPct.toFixed(1)}%`}></span>
+              <span class="bw-flat" style={`width:${flatPct.toFixed(1)}%`}></span>
+              <span class="bw-down" style={`width:${(100 - upPct - flatPct).toFixed(1)}%`}></span>
+            </div>
+            <p class="bw-nums"><span class="up">上涨 <b>{breadth.up}</b></span><span class="flat">平 <b>{breadth.flat}</b></span><span class="down">下跌 <b>{breadth.down}</b></span><span class="muted">口径 {breadth.as_of}</span></p>
+          </div>
+        )}
+
+        <div class="sector-head">
+          <h3>板块表现 · 一级行业</h3>
+          <span class="muted">{sectors.source || '—'}</span>
+        </div>
+        <div class="sector-grid">
+          <div class="sec-col">
+            <p class="col-title">最强行业 <span>TOP 4</span></p>
+            <div class="s-cards">
+              {(sectors.top || []).map((s: any, idx: number) => (
+                <div class="s-card strong"><span class="s-rank">0{idx + 1}</span><b>{s.name}</b><span class={`pill ${cls(s.pct)}`}>{fmtPct(s.pct)}</span><span class="s-cnt">{s.count} 只</span></div>
+              ))}
+            </div>
+          </div>
+          <div class="sec-col">
+            <p class="col-title">最弱行业 <span>BOTTOM 4</span></p>
+            <div class="s-cards">
+              {(sectors.bottom || []).map((s: any, idx: number) => (
+                <div class="s-card weak"><span class="s-rank">0{idx + 1}</span><b>{s.name}</b><span class={`pill ${cls(s.pct)}`}>{fmtPct(s.pct)}</span><span class="s-cnt">{s.count} 只</span></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 全球市场 -->
+      {markets.map((m: any) => (
+        <section class="panel" data-market={m.key} data-name={`${m.name} ${m.en}`}>
+          <div class="sec-head compact">
+            <div>
+              <span class="sec-tag">{m.flag} {m.name} <em>{m.en}</em></span>
+              <p class="sec-sub">
+                {m.currency !== '—' ? `计价 ${m.currency} · ` : ''}{m.tz}
+                {m.turnover_note ? ` · ${m.turnover_note}` : ''}
+                <span class="asof"> · 行情时间（北京）{[...new Set(m.indices.map((i: any) => i.as_of).filter(Boolean))].join(' / ') || '—'}</span>
+              </p>
+            </div>
+            <div class="head-right">
+              <span class={`status ${stCls(m.status)}`}>{m.status}</span>
+              <a class="m-search" href={`https://so.eastmoney.com/web/s?keyword=${encodeURIComponent(m.name)}`} target="_blank" rel="noopener" title={`一键搜索 ${m.name}`}>搜该市场 ↗</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="idx-table">
+              <thead>
+                <tr><th>指数</th><th>代码</th><th class="num">最新点位</th><th class="num">涨跌幅</th><th class="num">更新（北京）</th><th class="act">一键查</th></tr>
+              </thead>
+              <tbody>
+                {m.indices.map((i: any) => (
+                  <tr class="idx-row" data-search={keyOf(`${m.key} ${m.name} ${m.en}`, i)}>
+                    <td class="nm"><i class={`dot ${cls(i.pct)}`}></i><b>{i.name}</b><span class="en">{i.en}</span></td>
+                    <td><span class="code">{i.code}</span></td>
+                    <td class="num">{fmtPrice(i.price)}</td>
+                    <td class="num"><span class={`pill ${cls(i.pct)}`}>{fmtPct(i.pct)}</span></td>
+                    <td class="num muted small">{i.as_of || '—'}</td>
+                    <td class="act"><a href={i.search_url} target="_blank" rel="noopener" title={`一键搜索 ${i.name}`}>↗</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+
+      <p class="empty" id="empty" hidden>没有匹配的指数，换个关键词试试，或点「东财搜 / 雪球搜」全网查找。</p>
+
+      <!-- 口径说明 -->
+      <section class="about">
+        <h2>📐 口径与边界</h2>
+        <ul>
+          <li><b>颜色</b>：红涨绿跌（A 股习惯）。各市场跨时区收盘时点不同，表中「更新（北京）」为行情接口返回的最新时间戳，<b>美股在北京白天显示的是前一交易日收盘</b>。</li>
+          <li><b>A 股成交额 / 中位数</b>：{meth.a_turnover}；{meth.a_median}。与「A 股收盘速报」同口径，不含北交所。</li>
+          <li><b>板块口径</b>：{meth.sectors}。与 Wind 一级行业分类体系不同，名称与数值会有差异。</li>
+          <li><b>微盘股</b>：{meth.micro_cap}。</li>
+          <li><b>刷新频率</b>：{meth.snapshot}。交易日 20:30 随「每日市场情报」自动重建并推送上线；中途手动刷新会更新快照时间。</li>
+          <li><b>一键搜索</b>：顶部搜索框即时过滤全站 {totalIndices} 项指数（支持名称 / 代码 / 英文 / 市场），按 <kbd>Enter</kbd> 或点「东财搜 / 雪球搜」可直达外部行情检索；每行「↗」直接检索该指数。</li>
+        </ul>
+      </section>
+
+      <p class="foot-note">⚠️ 本站所有内容仅供学习与娱乐，不构成任何投资、理财或交易建议。市场有风险，决策需谨慎。</p>
+    </main>
+    <footer>© 2026 股市笔记 · 托管于 GitHub Pages</footer>
+
+    <style is:global>
+      .mk { max-width: 980px; margin: 0 auto; padding: 36px 20px 60px; }
+      .mk .kicker { color: var(--accent); letter-spacing: 2px; font-size: 13px; margin: 0 0 6px; }
+      .mk h1 { font-size: 32px; margin: 0 0 10px; letter-spacing: 1px; }
+      .mk .sub { color: var(--muted); font-size: 14.5px; line-height: 1.85; margin: 0 0 14px; }
+      .mk .sub b { color: var(--fg); }
+      .mk a { color: var(--accent); text-decoration: none; }
+      .mk a:hover { text-decoration: underline; }
+      .muted { color: var(--muted); }
+      .small { font-size: 12px; }
+      .stamp { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; margin: 0 0 18px; }
+      .stamp b { color: var(--fg); font-weight: 600; }
+
+      /* 红涨绿跌 */
+      .up { color: #c0392b !important; }
+      .down { color: #1a8a3a !important; }
+      .flat { color: var(--muted) !important; }
+      :root[data-theme="dark"] .up { color: #ff6b6b !important; }
+      :root[data-theme="dark"] .down { color: #3ecf8e !important; }
+
+      /* 搜索工具栏 */
+      .toolbar { position: sticky; top: 60px; z-index: 30; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 10px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(20, 16, 50, .06); }
+      .search-row { display: flex; align-items: center; gap: 8px; }
+      .search-ico { font-size: 16px; flex: none; }
+      #q { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--code-bg); color: var(--fg); flex: 1; min-width: 0; }
+      #q:focus { outline: none; border-color: var(--accent); }
+      .ext-btn { font: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; white-space: nowrap; }
+      .ext-btn.alt { background: transparent; color: var(--accent); }
+      .ext-btn:hover { opacity: .88; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .chip { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+      .chip span { font-size: 11px; color: var(--muted); }
+      .chip:hover { border-color: var(--accent); }
+      .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .chip.on span { color: rgba(255,255,255,.8); }
+      .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+      kbd { font: inherit; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; background: var(--code-bg); }
+
+      /* 面板 */
+      .panel { border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; background: var(--bg); }
+      .panel[hidden], .idx-row[hidden], .empty[hidden] { display: none !important; }
+      .a-panel { background: linear-gradient(180deg, rgba(255, 228, 236, .45), rgba(255, 255, 255, 0) 110px); }
+      :root[data-theme="dark"] .a-panel { background: linear-gradient(180deg, rgba(255, 120, 150, .07), rgba(0, 0, 0, 0) 110px); }
+      .sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+      .sec-head.compact { align-items: center; margin-bottom: 10px; }
+      .sec-tag { display: inline-block; font-size: 12px; font-weight: 700; color: #d1446b; background: rgba(255, 224, 233, .8); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+      :root[data-theme="dark"] .sec-tag { color: #ff9bb6; background: rgba(255, 120, 150, .14); }
+      .sec-tag em { font-style: normal; font-weight: 400; opacity: .75; margin-left: 4px; }
+      .sec-head h2 { font-size: 24px; margin: 0 0 4px; letter-spacing: .5px; }
+      .sec-sub { color: var(--muted); font-size: 12.5px; margin: 0; line-height: 1.6; }
+      .asof { opacity: .85; }
+      .head-right { display: flex; align-items: center; gap: 8px; flex: none; }
+      .status { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--border); background: var(--code-bg); color: var(--muted); }
+      .status.live { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
+      .status.closed { color: var(--muted); }
+      .status.idle { color: var(--accent); }
+      .m-search { font-size: 12px; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; }
+
+      /* 表格 */
+      .table-wrap { overflow-x: auto; }
+      .idx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .idx-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 8px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      .idx-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      .idx-table tbody tr:last-child td { border-bottom: none; }
+      .idx-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .idx-table .act { text-align: center; width: 46px; }
+      .idx-table .act a { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+      .idx-table .act a:hover { background: var(--code-bg); text-decoration: none; }
+      .idx-table .nm { white-space: nowrap; }
+      .idx-table .nm b { font-weight: 700; }
+      .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+      .dot.up { background: #e06c88; }
+      .dot.down { background: #58b58a; }
+      .dot.flat { background: #b0aec0; }
+      .code { font-size: 11.5px; color: var(--muted); background: var(--code-bg); border-radius: 6px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
+      .en { color: var(--muted); font-size: 11.5px; margin-left: 8px; font-weight: 400; }
+      .tag { font-size: 10.5px; color: var(--muted); border: 1px dashed var(--border); border-radius: 5px; padding: 0 4px; margin-left: 6px; font-weight: 400; }
+      .pill { display: inline-block; min-width: 66px; text-align: center; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; font-variant-numeric: tabular-nums; }
+      .pill.up { background: rgba(255, 224, 233, .85); }
+      .pill.down { background: rgba(220, 248, 235, .85); }
+      .pill.flat { background: var(--code-bg); }
+      :root[data-theme="dark"] .pill.up { background: rgba(255, 107, 107, .14); }
+      :root[data-theme="dark"] .pill.down { background: rgba(62, 207, 142, .14); }
+
+      /* 概览卡 */
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+      .stat { border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+      .stat.mint { background: rgba(224, 248, 238, .8); }
+      .stat.pink { background: rgba(255, 230, 237, .8); }
+      :root[data-theme="dark"] .stat.mint { background: rgba(62, 207, 142, .09); }
+      :root[data-theme="dark"] .stat.pink { background: rgba(255, 107, 107, .09); }
+      .stat-l { font-size: 12px; color: var(--muted); }
+      .stat-v { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; }
+      .stat-v small { font-size: 13px; font-weight: 600; }
+      .stat-s { font-size: 11.5px; color: var(--muted); }
+      .breadth { margin-top: 12px; }
+      .bw-bar { display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: var(--code-bg); }
+      .bw-up { background: #e06c88; } .bw-flat { background: #b0aec0; } .bw-down { background: #58b58a; }
+      .bw-nums { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; margin: 6px 0 0; color: var(--muted); }
+      .bw-nums b { font-weight: 700; }
+
+      /* 板块 */
+      .sector-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 20px 0 10px; }
+      .sector-head h3 { font-size: 16px; margin: 0; }
+      .sector-head span { font-size: 11.5px; }
+      .sector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .col-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+      .col-title span { font-weight: 400; opacity: .7; margin-left: 4px; }
+      .s-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .s-card { border-radius: 10px; padding: 9px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+      .s-card.strong { background: rgba(255, 230, 237, .8); }
+      .s-card.weak { background: rgba(226, 249, 238, .8); }
+      :root[data-theme="dark"] .s-card.strong { background: rgba(255, 107, 107, .09); }
+      :root[data-theme="dark"] .s-card.weak { background: rgba(62, 207, 142, .09); }
+      .s-rank { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+      .s-card b { font-size: 13.5px; }
+      .s-card .pill { min-width: 58px; font-size: 11.5px; padding: 1px 7px; background: rgba(255,255,255,.7); }
+      :root[data-theme="dark"] .s-card .pill { background: rgba(0,0,0,.22); }
+      .s-cnt { font-size: 10.5px; color: var(--muted); width: 100%; }
+
+      .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0; }
+      .about { border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; background: var(--code-bg); margin-top: 24px; }
+      .about h2 { font-size: 17px; margin: 0 0 8px; }
+      .about ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.85; }
+      .about li { margin-bottom: 5px; }
+      .about b { color: var(--accent); }
+      .foot-note { color: var(--muted); font-size: 13px; margin-top: 28px; text-align: center; }
+      footer { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 16px; border-top: 1px solid var(--border); margin-top: 24px; }
+
+      body::before { content: ""; position: fixed; inset: 0; background-image: var(--bg-url); background-size: cover; background-position: center top; background-repeat: no-repeat; opacity: 0.10; z-index: -1; pointer-events: none; }
+      :root[data-theme="dark"] body::before { opacity: 0.06; }
+      @media (max-width: 680px) {
+        .mk { padding: 24px 12px 44px; }
+        .mk h1 { font-size: 26px; }
+        .panel { padding: 14px 12px; }
+        .stat-grid, .sector-grid { grid-template-columns: 1fr; }
+        .sec-head h2 { font-size: 20px; }
+        .idx-table th:nth-child(2), .idx-table td:nth-child(2),
+        .idx-table th:nth-child(5), .idx-table td:nth-child(5) { display: none; }
+        .en { display: none; }
+        .toolbar { top: 56px; }
+        .ext-btn { padding: 6px 8px; font-size: 11.5px; }
+      }
+    </style>
+
+    <script is:inline>
+      (function () {
+        var q = document.getElementById('q');
+        var hint = document.getElementById('hint');
+        var empty = document.getElementById('empty');
+        var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+        var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+        var rows = Array.prototype.slice.call(document.querySelectorAll('.idx-row'));
+        var state = { m: 'all', q: '' };
+        var total = rows.length;
+
+        function extUrl(kind, kw) {
+          var k = encodeURIComponent(kw || '');
+          if (kind === 'xq') return 'https://xueqiu.com/k?q=' + k;
+          return 'https://so.eastmoney.com/web/s?keyword=' + k;
+        }
+
+        function apply() {
+          var shown = 0, sections = 0;
+          panels.forEach(function (p) {
+            var mOk = state.m === 'all' || p.dataset.market === state.m;
+            var n = 0;
+            Array.prototype.slice.call(p.querySelectorAll('.idx-row')).forEach(function (r) {
+              var qOk = !state.q || (r.dataset.search || '').indexOf(state.q) !== -1;
+              var ok = mOk && qOk;
+              r.hidden = !ok;
+              if (ok) n++;
+            });
+            p.hidden = n === 0;
+            if (n > 0) sections++;
+            shown += n;
+          });
+          empty.hidden = shown > 0;
+          hint.textContent = '红涨绿跌 · 当前显示 ' + shown + ' / ' + total + ' 项指数（' + sections + ' 个市场）· 按 / 聚焦搜索，Esc 清空，回车东财搜索';
+        }
+
+        chips.forEach(function (b) {
+          b.addEventListener('click', function () {
+            chips.forEach(function (x) { x.classList.remove('on'); });
+            b.classList.add('on');
+            state.m = b.dataset.m;
+            apply();
+          });
+        });
+        q.addEventListener('input', function () {
+          state.q = (q.value || '').trim().toLowerCase();
+          apply();
+        });
+        q.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && state.q) window.open(extUrl('em', state.q), '_blank', 'noopener');
+          if (e.key === 'Escape') { q.value = ''; state.q = ''; apply(); }
+        });
+        document.getElementById('ext-em').addEventListener('click', function () {
+          window.open(extUrl('em', state.q || q.value), '_blank', 'noopener');
+        });
+        document.getElementById('ext-xq').addEventListener('click', function () {
+          window.open(extUrl('xq', state.q || q.value), '_blank', 'noopener');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+        });
+        apply();
+      })();
+    </script>
+  </body>
+</html>
