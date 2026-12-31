@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30 20:06:26 CST",
-  "trade_date": "2026-12-30",
+  "generated_at": "2026-12-31 10:34:12 CST",
+  "trade_date": "2026-12-31",
   "sources": [
     {
       "name": "东方财富行情",
@@ -32,7 +32,7 @@
     "flag": "🇨🇳",
     "currency": "CNY",
     "tz": "CST (UTC+8)",
-    "status": "已收盘",
+    "status": "交易中",
     "indices": [
       {
         "secid": "1.000001",
@@ -40,11 +40,11 @@
         "name": "上证指数",
         "en": "SSE Composite",
         "keyword": "000001",
-        "price": 3583.57,
-        "change": 21.07,
-        "pct": 0.59,
-        "turnover_yi": 5710.5,
-        "as_of": "2026-12-30 16:11",
+        "price": 3581.12,
+        "change": -2.45,
+        "pct": -0.07,
+        "turnover_yi": 2345.0,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000001"
       },
@@ -54,11 +54,11 @@
         "name": "上证50",
         "en": "SSE 50",
         "keyword": "000016",
-        "price": 2794.98,
-        "change": 38.46,
-        "pct": 1.4,
-        "turnover_yi": 1045.5,
-        "as_of": "2026-12-30 16:11",
+        "price": 2787.75,
+        "change": -7.23,
+        "pct": -0.26,
+        "turnover_yi": 355.4,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000016"
       },
@@ -68,11 +68,11 @@
         "name": "沪深300",
         "en": "CSI 300",
         "keyword": "000300",
-        "price": 3950.52,
-        "change": 38.51,
-        "pct": 0.98,
-        "turnover_yi": 3600.9,
-        "as_of": "2026-12-30 16:11",
+        "price": 3948.95,
+        "change": -1.57,
+        "pct": -0.04,
+        "turnover_yi": 1337.3,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000300"
       },
@@ -82,11 +82,11 @@
         "name": "中证500",
         "en": "CSI 500",
         "keyword": "000905",
-        "price": 6311.39,
-        "change": -4.62,
-        "pct": -0.07,
-        "turnover_yi": 2044.9,
-        "as_of": "2026-12-30 16:11",
+        "price": 6366.54,
+        "change": 55.15,
+        "pct": 0.87,
+        "turnover_yi": 911.3,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000905"
       },
@@ -96,11 +96,11 @@
         "name": "创业板指",
         "en": "ChiNext",
         "keyword": "399006",
-        "price": 2195.34,
-        "change": -4.14,
-        "pct": -0.19,
-        "turnover_yi": 2908.9,
-        "as_of": "2026-12-30 16:11",
+        "price": 2199.66,
+        "change": 4.32,
+        "pct": 0.2,
+        "turnover_yi": 1317.3,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=399006"
       },
@@ -110,11 +110,11 @@
         "name": "科创50",
         "en": "STAR 50",
         "keyword": "000688",
-        "price": 1217.91,
-        "change": 1.29,
-        "pct": 0.11,
-        "turnover_yi": 631.9,
-        "as_of": "2026-12-30 16:11",
+        "price": 1220.17,
+        "change": 2.26,
+        "pct": 0.19,
+        "turnover_yi": 239.4,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000688"
       },
@@ -124,11 +124,11 @@
         "name": "中证1000",
         "en": "CSI 1000",
         "keyword": "000852",
-        "price": 5879.39,
-        "change": -54.33,
-        "pct": -0.92,
-        "turnover_yi": 2691.7,
-        "as_of": "2026-12-30 16:11",
+        "price": 5947.79,
+        "change": 68.4,
+        "pct": 1.16,
+        "turnover_yi": 1253.5,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000852"
       },
@@ -138,11 +138,11 @@
         "name": "中证2000",
         "en": "CSI 2000",
         "keyword": "932000",
-        "price": 2436.82,
-        "change": -58.93,
-        "pct": -2.36,
-        "turnover_yi": 2488.7,
-        "as_of": "2026-12-30 16:29",
+        "price": 2471.89,
+        "change": 35.07,
+        "pct": 1.44,
+        "turnover_yi": 1083.9,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=932000"
       },
@@ -152,11 +152,11 @@
         "name": "微盘股",
         "en": "Micro Cap",
         "keyword": "微盘股",
-        "price": 2865.6,
-        "change": -79.14,
-        "pct": -2.69,
-        "turnover_yi": 138.9,
-        "as_of": "2026-12-30 15:39",
+        "price": 2891.4,
+        "change": 25.8,
+        "pct": 0.9,
+        "turnover_yi": 52.4,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=%E5%BE%AE%E7%9B%98%E8%82%A1"
       },
@@ -166,11 +166,11 @@
         "name": "中证红利",
         "en": "CSI Dividend",
         "keyword": "000922",
-        "price": 5667.06,
-        "change": 69.41,
-        "pct": 1.24,
-        "turnover_yi": 569.7,
-        "as_of": "2026-12-30 16:11",
+        "price": 5626.38,
+        "change": -40.68,
+        "pct": -0.72,
+        "turnover_yi": 211.4,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=000922"
       },
@@ -180,11 +180,11 @@
         "name": "红利低波",
         "en": "Dividend Low Vol",
         "keyword": "H30269",
-        "price": 11604.07,
-        "change": 127.04,
-        "pct": 1.11,
-        "turnover_yi": 387.9,
-        "as_of": "2026-12-30 16:29",
+        "price": 11498.74,
+        "change": -105.33,
+        "pct": -0.91,
+        "turnover_yi": 143.0,
+        "as_of": "2026-12-31 10:34",
         "source": "东方财富",
         "search_url": "https://so.eastmoney.com/web/s?keyword=H30269"
       }
@@ -192,60 +192,60 @@
     "breadth": {
       "count": 5225,
       "total_count": 5585,
-      "median": -1.79,
-      "up": 1365,
-      "down": 4131,
-      "flat": 81,
-      "turnover_yi": 12501.0,
-      "as_of": "2026-12-30 16:59",
+      "median": 0.68,
+      "up": 3845,
+      "down": 1483,
+      "flat": 252,
+      "turnover_yi": 5327.0,
+      "as_of": "2026-12-31 10:33",
       "source": "大盘云图个股当日行情（沪深A股，不含北交所）"
     },
     "sectors": {
       "count": 31,
-      "up": 12,
-      "down": 19,
+      "up": 19,
+      "down": 12,
       "top": [
         {
-          "name": "煤炭",
-          "pct": 2.51,
-          "count": 33
+          "name": "计算机",
+          "pct": 4.54,
+          "count": 358
         },
         {
-          "name": "钢铁",
-          "pct": 1.79,
-          "count": 44
+          "name": "传媒",
+          "pct": 2.07,
+          "count": 130
         },
         {
-          "name": "交通运输",
-          "pct": 1.74,
-          "count": 128
+          "name": "汽车",
+          "pct": 1.52,
+          "count": 328
         },
         {
-          "name": "石油石化",
-          "pct": 1.71,
-          "count": 49
+          "name": "机械设备",
+          "pct": 1.4,
+          "count": 620
         }
       ],
       "bottom": [
         {
-          "name": "机械设备",
-          "pct": -2.13,
-          "count": 642
+          "name": "银行",
+          "pct": -1.71,
+          "count": 42
         },
         {
-          "name": "社会服务",
-          "pct": -1.72,
-          "count": 94
-        },
-        {
-          "name": "轻工制造",
-          "pct": -1.47,
-          "count": 163
+          "name": "钢铁",
+          "pct": -0.77,
+          "count": 44
         },
         {
           "name": "房地产",
-          "pct": -1.39,
+          "pct": -0.7,
           "count": 95
+        },
+        {
+          "name": "煤炭",
+          "pct": -0.51,
+          "count": 33
         }
       ],
       "source": "大盘云图一级行业（申万口径，当日个股按市值加权重算）"
@@ -259,7 +259,7 @@
       "flag": "🇭🇰",
       "currency": "HKD",
       "tz": "HKT (UTC+8)",
-      "status": "已收盘",
+      "status": "交易中",
       "indices": [
         {
           "secid": "100.HSI",
@@ -267,11 +267,11 @@
           "name": "恒生指数",
           "en": "Hang Seng",
           "keyword": "HSI",
-          "price": 22723.81,
-          "change": 227.72,
-          "pct": 1.01,
+          "price": 22642.68,
+          "change": -81.13,
+          "pct": -0.36,
           "turnover_yi": null,
-          "as_of": "2026-12-30 16:09",
+          "as_of": "2026-12-31 10:34",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=HSI"
         },
@@ -281,11 +281,11 @@
           "name": "国企指数",
           "en": "HSCEI",
           "keyword": "HSCEI",
-          "price": 7732.12,
-          "change": 85.58,
-          "pct": 1.12,
+          "price": 7709.23,
+          "change": -22.89,
+          "pct": -0.3,
           "turnover_yi": null,
-          "as_of": "2026-12-30 16:09",
+          "as_of": "2026-12-31 10:34",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=HSCEI"
         },
@@ -295,16 +295,16 @@
           "name": "恒生科技",
           "en": "Hang Seng TECH",
           "keyword": "HSTECH",
-          "price": 3525.4,
+          "price": 3519.57,
           "change": null,
-          "pct": 0.37,
+          "pct": -0.17,
           "turnover_yi": null,
-          "as_of": "2026-12-30 16:09",
+          "as_of": "2026-12-31 10:19",
           "source": "腾讯行情",
           "search_url": "https://so.eastmoney.com/web/s?keyword=HSTECH"
         }
       ],
-      "turnover_note": "恒指成交额 1716.3 亿港元（腾讯行情）"
+      "turnover_note": "恒指成交额 403.3 亿港元（腾讯行情）"
     },
     {
       "key": "us",
@@ -313,7 +313,7 @@
       "flag": "🇺🇸",
       "currency": "USD",
       "tz": "EST/EDT",
-      "status": "未开盘",
+      "status": "已收盘",
       "indices": [
         {
           "secid": "100.DJIA",
@@ -321,11 +321,11 @@
           "name": "道琼斯",
           "en": "Dow Jones",
           "keyword": "道琼斯",
-          "price": 50455.94,
-          "change": -25.98,
-          "pct": -0.05,
+          "price": 49962.51,
+          "change": -493.43,
+          "pct": -0.98,
           "turnover_yi": null,
-          "as_of": "2026-12-30 04:59",
+          "as_of": "2026-12-31 04:59",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=%E9%81%93%E7%90%BC%E6%96%AF"
         },
@@ -335,11 +335,11 @@
           "name": "纳斯达克",
           "en": "Nasdaq Composite",
           "keyword": "纳斯达克",
-          "price": 24936.33,
-          "change": -154.3,
-          "pct": -0.61,
+          "price": 24729.82,
+          "change": -206.51,
+          "pct": -0.83,
           "turnover_yi": null,
-          "as_of": "2026-12-30 05:00",
+          "as_of": "2026-12-31 05:00",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=%E7%BA%B3%E6%96%AF%E8%BE%BE%E5%85%8B"
         },
@@ -349,11 +349,11 @@
           "name": "标普500",
           "en": "S&P 500",
           "keyword": "标普500",
-          "price": 7393.4,
-          "change": -25.57,
-          "pct": -0.34,
+          "price": 7331.44,
+          "change": -61.96,
+          "pct": -0.84,
           "turnover_yi": null,
-          "as_of": "2026-12-30 04:59",
+          "as_of": "2026-12-31 04:59",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=%E6%A0%87%E6%99%AE500"
         }
@@ -366,7 +366,7 @@
       "flag": "🇯🇵",
       "currency": "JPY",
       "tz": "JST (UTC+9)",
-      "status": "已收盘",
+      "status": "未开盘",
       "indices": [
         {
           "secid": "100.N225",
@@ -391,7 +391,7 @@
       "flag": "🇰🇷",
       "currency": "KRW",
       "tz": "KST (UTC+9)",
-      "status": "已收盘",
+      "status": "交易中",
       "indices": [
         {
           "secid": "100.KS11",
@@ -430,7 +430,7 @@
       "flag": "🇹🇭",
       "currency": "THB",
       "tz": "ICT (UTC+7)",
-      "status": "已收盘",
+      "status": "交易中",
       "indices": [
         {
           "secid": "100.SET",
@@ -463,11 +463,11 @@
           "name": "中国台湾加权",
           "en": "TAIEX",
           "keyword": "台湾加权",
-          "price": 39075.91,
-          "change": 301.47,
-          "pct": 0.78,
+          "price": 38776.46,
+          "change": -299.45,
+          "pct": -0.77,
           "turnover_yi": null,
-          "as_of": "2026-12-30 13:25",
+          "as_of": "2026-12-31 10:33",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=%E5%8F%B0%E6%B9%BE%E5%8A%A0%E6%9D%83"
         },
@@ -477,11 +477,11 @@
           "name": "越南胡志明",
           "en": "VN-Index",
           "keyword": "VNINDEX",
-          "price": 1573.36,
-          "change": 1.7,
-          "pct": 0.11,
+          "price": 1580.5,
+          "change": 6.04,
+          "pct": 0.38,
           "turnover_yi": null,
-          "as_of": "2026-12-30 15:45",
+          "as_of": "2026-12-31 10:34",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=VNINDEX"
         },
@@ -491,11 +491,11 @@
           "name": "新加坡海峡时报",
           "en": "Straits Times",
           "keyword": "STI",
-          "price": 4858.02,
-          "change": -31.51,
-          "pct": -0.64,
+          "price": 4839.0,
+          "change": -19.02,
+          "pct": -0.39,
           "turnover_yi": null,
-          "as_of": "2026-12-30 17:20",
+          "as_of": "2026-12-31 10:19",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=STI"
         },
@@ -505,11 +505,11 @@
           "name": "澳大利亚标普200",
           "en": "ASX 200",
           "keyword": "AS51",
-          "price": 9075.8,
-          "change": -2.2,
-          "pct": -0.02,
+          "price": 8972.6,
+          "change": -103.2,
+          "pct": -1.14,
           "turnover_yi": null,
-          "as_of": "2026-12-30 12:59",
+          "as_of": "2026-12-31 10:33",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=AS51"
         },
@@ -547,11 +547,11 @@
           "name": "英国富时100",
           "en": "FTSE 100",
           "keyword": "FTSE",
-          "price": 10961.04,
-          "change": 15.57,
-          "pct": 0.14,
+          "price": 10948.63,
+          "change": 3.16,
+          "pct": 0.03,
           "turnover_yi": null,
-          "as_of": "2026-12-30 20:06",
+          "as_of": "2026-12-31 00:35",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=FTSE"
         },
@@ -561,11 +561,11 @@
           "name": "德国DAX30",
           "en": "DAX",
           "keyword": "DAX",
-          "price": 26585.51,
-          "change": 91.87,
+          "price": 26585.06,
+          "change": 91.42,
           "pct": 0.35,
           "turnover_yi": null,
-          "as_of": "2026-12-30 19:51",
+          "as_of": "2026-12-31 00:30",
           "source": "东方财富",
           "search_url": "https://so.eastmoney.com/web/s?keyword=DAX"
         }
